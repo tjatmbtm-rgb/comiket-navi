@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>C109 アイカツ巡回ツール（12/30・2日目）｜コミケ巡回ナビ</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="C109 アイカツ巡回ツール（12/30・2日目）｜コミケ巡回ナビ">
+<meta property="og:description" content="C109 2日目のアイカツ！ジャンル（511＋500）全136サークル＋追加候補を、東1／東2スタート切替・行く予定・巡回済み・予算計算・ブロック配置マップでサクッと巡回。">
+<style>
+:root {
+  --bg: #fdf8fb;
+  --card: #ffffff;
+  --ink: #1e1b2e;
+  --muted: #6b647c;
+  --line: #eadce6;
+  --accent: #e6397e;
+  --accent-soft: #ffe8f2;
+  --accent-dark: #b81d5c;
+  --sub: #3b5bdb;
+  --sub-soft: #eef2ff;
+  --ok: #12945a;
+  --ok-soft: #e6f9f0;
+  --warn-bg: #fff8e6;
+  --warn-ink: #8a5300;
+  --shadow: 0 2px 10px rgba(30, 27, 46, 0.06);
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12101a;
+    --card: #1c1826;
+    --ink: #f4f1fa;
+    --muted: #a69eb8;
+    --line: #312a40;
+    --accent: #ff5c9d;
+    --accent-soft: #3a192b;
+    --accent-dark: #ff85b6;
+    --sub: #748ffc;
+    --sub-soft: #1f2544;
+    --ok: #38d98a;
+    --ok-soft: #133124;
+    --warn-bg: #2e2412;
+    --warn-ink: #ffd080;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 14px;
+}
+header.hero {
+  background: linear-gradient(135deg, var(--accent) 0%, #9b4dca 100%);
+  color: #fff;
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+header.hero h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+header.hero .sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  opacity: 0.94;
+}
+.badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.22);
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+  margin-right: 4px;
+}
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.stat-box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 10px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.stat-box .val {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1.2;
+}
+.stat-box.ok .val { color: var(--ok); }
+.stat-box.sub .val { color: var(--sub); }
+.stat-box .lbl {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 5px;
+  margin-bottom: 12px;
+  position: sticky;
+  top: 8px;
+  z-index: 20;
+  box-shadow: var(--shadow);
+}
+.tabs button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 9px 4px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.tabs button.on {
+  background: var(--accent);
+  color: #fff;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.card h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.note {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+.warn-box {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  margin: 8px 0;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.seg {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 3px;
+}
+.seg button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.seg button.on {
+  background: var(--ink);
+  color: var(--bg);
+}
+.chip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.chip.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+input[type="text"], input[type="search"], input[type="number"] {
+  width: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 14px;
+  outline: none;
+}
+input:focus {
+  border-color: var(--accent);
+}
+.search-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.circle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.c-item {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 12px;
+  transition: border-color 0.15s, opacity 0.15s;
+}
+.c-item.is-go {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-soft);
+}
+.c-item.is-done {
+  opacity: 0.72;
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.c-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.c-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--sub);
+  background: var(--sub-soft);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+.c-genre {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 700;
+  margin-left: 4px;
+}
+.c-name {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 5px 0 2px;
+}
+.c-pen {
+  font-size: 12px;
+  color: var(--muted);
+}
+.c-pr {
+  font-size: 12px;
+  color: var(--ink);
+  margin-top: 4px;
+  opacity: 0.88;
+}
+.c-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.btn-go, .btn-done {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  min-width: 78px;
+  text-align: center;
+}
+.btn-go.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-done.on {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+.c-inputs {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 6px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+}
+.c-inputs input {
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.c-memo-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  align-items: center;
+}
+.c-memo-row input {
+  padding: 6px 8px;
+  font-size: 12px;
+}
+.x-link {
+  display: inline-block;
+  flex-shrink: 0;
+  background: var(--ink);
+  color: var(--bg);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 9px;
+  border-radius: 8px;
+}
+.btn {
+  appearance: none;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.btn.ghost {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.btn.danger {
+  background: #d9384a;
+  color: #fff;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* Map */
+.map-grid-wrap {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.hall-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+}
+.hall-title {
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.block-row {
+  display: grid;
+  gap: 4px;
+}
+.blk-btn {
+  position: relative;
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 10px 2px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+}
+.blk-btn.has-c {
+  border-color: var(--sub);
+}
+.blk-btn.has-go {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+.blk-btn.sel {
+  outline: 2px solid var(--ink);
+}
+.blk-badge {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  min-width: 17px;
+  height: 17px;
+  line-height: 17px;
+  border-radius: 999px;
+  padding: 0 4px;
+}
+.blk-cnt {
+  display: block;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.confirm-inline {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 8px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.confirm-inline.show { display: flex; }
+textarea.route-out {
+  width: 100%;
+  min-height: 110px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 12px;
+  font-family: inherit;
+  margin-top: 8px;
+}
+.hidden { display: none !important; }
+@media (min-width: 820px) {
+  .wide-2col {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .map-grid-wrap {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="./index.html" style="display:inline-flex;align-items:center;gap:4px;margin-bottom:10px;font-size:12px;font-weight:700;color:var(--sub);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;">← コミケ巡回ナビ一覧</a>
+  <header class="hero">
+    <h1>★ C109 アイカツ巡回ツール</h1>
+    <p class="sub"><span class="badge">12/30(水) 2日目</span>東1・東2 ジャンル511＋500（全136サークル＋追加）</p>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat-box"><div class="val" id="stGo">0件</div><div class="lbl">行く予定</div></div>
+    <div class="stat-box ok"><div class="val" id="stDone">0 / 0</div><div class="lbl">巡回済み</div></div>
+    <div class="stat-box sub"><div class="val" id="stYen">¥0</div><div class="lbl" id="stRem">予算合計</div></div>
+  </div>
+
+  <nav class="tabs" id="mainTabs">
+    <button type="button" data-tab="list" class="on">🧭 リスト</button>
+    <button type="button" data-tab="go">⭐ 行く予定</button>
+    <button type="button" data-tab="map">🗺️ マップ</button>
+    <button type="button" data-tab="tools">➕ 追加・管理</button>
+  </nav>
+
+  <!-- TAB: LIST -->
+  <section id="tab-list">
+    <div class="card">
+      <div class="controls">
+        <div class="seg" id="startSeg">
+          <button type="button" data-start="東1" class="on">東1から</button>
+          <button type="button" data-start="東2">東2から</button>
+        </div>
+        <div class="seg" id="genreSeg">
+          <button type="button" data-genre="all" class="on">両方</button>
+          <button type="button" data-genre="511">511</button>
+          <button type="button" data-genre="500">500</button>
+        </div>
+        <button type="button" class="chip" id="onlyGoChip">⭐ 行く予定のみ</button>
+        <button type="button" class="chip" id="hideDoneChip">✓ 済みを隠す</button>
+      </div>
+      <div class="search-row">
+        <input type="search" id="searchInput" placeholder="サークル名・ペンネーム・スペース(例: ツ15)・メモで検索">
+      </div>
+      <p class="note" id="listCount" style="margin:8px 0 0"></p>
+    </div>
+    <div class="circle-list" id="circleList"></div>
+  </section>
+
+  <!-- TAB: GO -->
+  <section id="tab-go" class="hidden">
+    <div class="card">
+      <h2>⭐ 行く予定＆巡回順ルート</h2>
+      <p class="note" id="goSummaryNote">「行く予定」にチェックしたサークルが巡回順で並びます。</p>
+      <div class="btn-row">
+        <button type="button" class="btn" id="genRouteBtn">巡回テキストを作成</button>
+        <button type="button" class="btn ghost" id="toggleDoneAllBtn">巡回済みを全解除</button>
+      </div>
+      <div id="routeBoxWrap" class="hidden">
+        <textarea class="route-out" id="routeOut" readonly></textarea>
+        <p class="note" id="copyStatus" style="margin:4px 0 0"></p>
+      </div>
+    </div>
+    <div class="circle-list" id="goList"></div>
+  </section>
+
+  <!-- TAB: MAP -->
+  <section id="tab-map" class="hidden">
+    <div class="card">
+      <h2>🗺️ 東1・東2 ブロック配置マップ</h2>
+      <p class="note">上が北（壁側）、下が南（入口側）。ピンクのブロックに「行く予定」があります。タップすると下にそのブロックのサークルが出ます。</p>
+      <div class="map-grid-wrap" id="mapArea"></div>
+      <div class="warn-box">⚠️ ブロック単位の目安配置です。正確な島内の位置はWebカタログ会場図でご確認ください。</div>
+    </div>
+    <div class="card hidden" id="mapSelectedCard">
+      <h2 id="mapSelectedTitle">ブロック選択</h2>
+      <div class="circle-list" id="mapCircleList"></div>
+    </div>
+  </section>
+
+  <!-- TAB: TOOLS -->
+  <section id="tab-tools" class="hidden">
+    <div class="wide-2col">
+      <div>
+        <div class="card">
+          <h2>➕ 手動でサークルを追加</h2>
+          <p class="note">プリセットにない推しサークルを巡回順に追加します。</p>
+          <div style="display:grid;gap:8px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <select id="addHall" style="padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px">
+                <option value="東1">東1ホール</option>
+                <option value="東2">東2ホール</option>
+              </select>
+              <input type="text" id="addSpace" placeholder="スペース (例: ツ15b)">
+            </div>
+            <input type="text" id="addName" placeholder="サークル名（必須）">
+            <input type="text" id="addPen" placeholder="ペンネーム（任意）">
+            <div style="display:grid;grid-template-columns:120px 1fr;gap:8px">
+              <input type="number" id="addPrice" placeholder="予算 ¥" inputmode="numeric">
+              <input type="text" id="addX" placeholder="X (@なしでもOK)">
+            </div>
+            <button type="button" class="btn" id="addCircleBtn">行く予定に追加する</button>
+            <p class="note" id="addMsg" style="margin:0;color:var(--ok)"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>❓ 未確認の追加候補（10件）</h2>
+          <p class="note">Webカタログ初回表示のみに出て照合で再現しなかった候補です。必要なら追加できます。</p>
+          <div class="circle-list" id="altList"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>💾 保存・バックアップ</h2>
+          <p class="note">チェック・巡回済み・予算・X・メモは自動で保存されます。</p>
+          <div class="btn-row">
+            <a class="btn" id="dlJsonBtn" href="#" download="c109-aikatsu-backup.json">JSONバックアップ</a>
+            <a class="btn ghost" id="dlCsvBtn" href="#" download="c109-aikatsu-list.csv">CSVで保存</a>
+            <label class="btn ghost" for="importFile" style="cursor:pointer">JSONを読み込む</label>
+            <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+          </div>
+          <p class="note" id="backupMsg" style="margin-top:8px"></p>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)">
+            <button type="button" class="btn ghost" id="askResetBtn" style="color:#d9384a">入力データを全部リセット</button>
+            <div class="confirm-inline" id="resetConfirmBox">
+              <span>チェック・価格・メモをすべて消去しますか？</span>
+              <div class="btn-row">
+                <button type="button" class="btn danger" id="doResetBtn">消去する</button>
+                <button type="button" class="btn ghost" id="cancelResetBtn">やめる</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer style="margin:24px 0 8px;padding:0 16px;text-align:center;font-size:11px;color:var(--muted);line-height:1.6;">
+  データ出典：コミックマーケット Webカタログ（2026-12-04照合）／コミケ巡回ナビ（ねだん部）
+</footer>
+
+<script>
+"use strict";
+const DATA = {"circles":[{"id":"511-0","genre":"511","name":"Atelier Col","pen":"垰かのか","hall":"東2","block":"ツ","space":"15b","pr":"アイカツ！のマンガやイラストなど"},{"id":"511-1","genre":"511","name":"星読みの家","pen":"RUNA-LUNA","hall":"東2","block":"ツ","space":"20b","pr":""},{"id":"511-2","genre":"511","name":"キラッとborne","pen":"りょ","hall":"東2","block":"ツ","space":"20a","pr":""},{"id":"511-3","genre":"511","name":"えりぺちーの","pen":"千代","hall":"東2","block":"ツ","space":"16ab","pr":""},{"id":"511-4","genre":"511","name":"すぷりんぐ★ＰＬＡＮＥＴ","pen":"すぷな","hall":"東2","block":"タ","space":"54b","pr":""},{"id":"511-5","genre":"511","name":"Mort de givre","pen":"凍死","hall":"東2","block":"ツ","space":"18a","pr":""},{"id":"511-6","genre":"511","name":"農林水産","pen":"りんごパン","hall":"東2","block":"ツ","space":"12a","pr":""},{"id":"511-7","genre":"511","name":"ダイオウグソクヌシ","pen":"オムハト","hall":"東2","block":"ツ","space":"15a","pr":""},{"id":"511-8","genre":"511","name":"特定小電力","pen":"桃内みき","hall":"東2","block":"ツ","space":"19b","pr":""},{"id":"511-9","genre":"511","name":"塵芥","pen":"破箒芥","hall":"東2","block":"ツ","space":"14ab","pr":""},{"id":"511-10","genre":"511","name":"あんずシロップ","pen":"ひ～もす","hall":"東2","block":"ツ","space":"19a","pr":""},{"id":"511-11","genre":"511","name":"スターライト聖マリー学園","pen":"はなまこ","hall":"東2","block":"ツ","space":"13a","pr":""},{"id":"511-12","genre":"511","name":"だんで畑","pen":"宮谷里沙","hall":"東2","block":"ア","space":"44ab","pr":""},{"id":"511-13","genre":"511","name":"木造別荘","pen":"らむしと","hall":"東2","block":"ツ","space":"17a","pr":""},{"id":"511-14","genre":"511","name":"ひとみのおく","pen":"ざくろねこ","hall":"東2","block":"ツ","space":"18b","pr":""},{"id":"511-15","genre":"511","name":"しまにじ＋","pen":"品川恭斗","hall":"東2","block":"ツ","space":"06a","pr":""},{"id":"511-16","genre":"511","name":"一角鹿の島","pen":"イッカ＆クシカ","hall":"東2","block":"テ","space":"15a","pr":""},{"id":"511-17","genre":"511","name":"黄昏処","pen":"上井しい","hall":"東2","block":"テ","space":"08a","pr":["何度でも忘れさせて","再録・わたしたちのいない世界"]},{"id":"511-18","genre":"511","name":"トラリモーネ","pen":"とらゆ","hall":"東2","block":"チ","space":"57b","pr":""},{"id":"511-19","genre":"511","name":"まりんはうず","pen":"まりのかでん","hall":"東2","block":"ツ","space":"03a","pr":""},{"id":"511-20","genre":"511","name":"秋雨ゼンセン","pen":"萩野楓","hall":"東2","block":"ツ","space":"09a","pr":["ピースフルなホーコクカイ","ブリスター風アクリルキーホルダー"]},{"id":"511-21","genre":"511","name":"nyanya!","pen":"","hall":"東2","block":"ツ","space":"08a","pr":""},{"id":"511-22","genre":"511","name":"アイスを食べよう","pen":"寝込","hall":"東2","block":"タ","space":"44a","pr":""},{"id":"511-23","genre":"511","name":"パラアン","pen":"S","hall":"東2","block":"テ","space":"10a","pr":""},{"id":"511-24","genre":"511","name":"Aquange","pen":"りた","hall":"東2","block":"チ","space":"13b","pr":""},{"id":"511-25","genre":"511","name":"A.st","pen":"アキラナカヤマ","hall":"東2","block":"タ","space":"57b","pr":""},{"id":"511-26","genre":"511","name":"蒼水晶","pen":"君塚香介","hall":"東2","block":"ツ","space":"60b","pr":""},{"id":"511-27","genre":"511","name":"ARNEZ","pen":"PI","hall":"東2","block":"ツ","space":"28b","pr":""},{"id":"511-28","genre":"511","name":"甘党チョコレート","pen":"えむ","hall":"東2","block":"チ","space":"11a","pr":""},{"id":"511-29","genre":"511","name":"Ｒｉｓｉｎｇ 杏","pen":"シュン也","hall":"東2","block":"テ","space":"07b","pr":""},{"id":"511-30","genre":"511","name":"将雷武庵","pen":"将来不安","hall":"東2","block":"タ","space":"33b","pr":""},{"id":"511-31","genre":"511","name":"hikari no ato.","pen":"雪山せん","hall":"東2","block":"ツ","space":"38a","pr":""},{"id":"511-32","genre":"511","name":"ぞえ問屋","pen":"ぞえ","hall":"東2","block":"タ","space":"35b","pr":""},{"id":"511-33","genre":"511","name":"あしたをなくす","pen":"りとら","hall":"東2","block":"チ","space":"01a","pr":["Polychrome syndrome","キュアアルカナ・シャドウの強化調教♥"]},{"id":"511-34","genre":"511","name":"月の真実","pen":"月野真理（mari）,うさこ","hall":"東2","block":"チ","space":"40b","pr":""},{"id":"511-35","genre":"511","name":"お花畑研究所","pen":"暖花音","hall":"東2","block":"テ","space":"10b","pr":["タイトル未定（仮）","Out of the Blue"]},{"id":"511-36","genre":"511","name":"サニーサイドapp.","pen":"アマモトタイヨウ","hall":"東2","block":"タ","space":"32a","pr":""},{"id":"511-37","genre":"511","name":"バイパス５車線","pen":"アラネコ","hall":"東2","block":"タ","space":"23a","pr":""},{"id":"511-38","genre":"511","name":"魚雷サテライト","pen":"アマイワシ","hall":"東2","block":"ツ","space":"35b","pr":""},{"id":"511-39","genre":"511","name":"サクナシモーション","pen":"サクナシ","hall":"東2","block":"タ","space":"58b","pr":""},{"id":"511-40","genre":"511","name":"はるるうらら","pen":"うらーら","hall":"東2","block":"タ","space":"57a","pr":""},{"id":"511-41","genre":"511","name":"めりっぴぃー","pen":"長月蒼，長月ちほる","hall":"東2","block":"チ","space":"07a","pr":["あの日の笑顔ととけない記憶"]},{"id":"500-0","genre":"500","name":"Snow-Covered","pen":"くぼたん","hall":"東1","block":"オ","space":"36a","pr":""},{"id":"500-1","genre":"500","name":"東ガル会","pen":"快楽園梅香","hall":"東1","block":"ウ","space":"53b","pr":""},{"id":"500-2","genre":"500","name":"つりはと書房","pen":"つりはと","hall":"東1","block":"コ","space":"19a","pr":["アイのお話を聴かせてⅥ","アイのお話を聴かせてⅤ"]},{"id":"500-3","genre":"500","name":"Ｈｅｌｉｓｓｉｏ","pen":"ガチ兄さん","hall":"東1","block":"オ","space":"40a","pr":""},{"id":"500-4","genre":"500","name":"L-wing","pen":"スガ","hall":"東1","block":"ク","space":"29b","pr":""},{"id":"500-5","genre":"500","name":"“天”レーベル","pen":"天野優樹","hall":"東1","block":"コ","space":"01a","pr":""},{"id":"500-6","genre":"500","name":"朱月明星","pen":"天千代","hall":"東1","block":"ウ","space":"58b","pr":""},{"id":"500-7","genre":"500","name":"暁のメランコリーズ","pen":"","hall":"東1","block":"キ","space":"55a","pr":""},{"id":"500-8","genre":"500","name":"愛が止まらない","pen":"樹 絢","hall":"東1","block":"シ","space":"47a","pr":""},{"id":"500-9","genre":"500","name":"あいとろく","pen":"Ai,ロクタン","hall":"東1","block":"エ","space":"55b","pr":""},{"id":"500-10","genre":"500","name":"AiUe","pen":"あおはか","hall":"東1","block":"ウ","space":"04a","pr":""},{"id":"500-11","genre":"500","name":"星合","pen":"瓜姫須臾","hall":"東1","block":"コ","space":"59a","pr":""},{"id":"500-12","genre":"500","name":"ラブアンド愛","pen":"ラブアンド愛","hall":"東1","block":"ケ","space":"35b","pr":""},{"id":"500-13","genre":"500","name":"Scarborough Fair","pen":"雪鳩。","hall":"東1","block":"イ","space":"17a","pr":""},{"id":"500-14","genre":"500","name":"とまとまと","pen":"悠","hall":"東1","block":"サ","space":"43a","pr":""},{"id":"500-15","genre":"500","name":"moonMalus","pen":"びーつき","hall":"東1","block":"オ","space":"25b","pr":""},{"id":"500-16","genre":"500","name":"アフウシ製作所","pen":"りょう","hall":"東1","block":"カ","space":"26b","pr":""},{"id":"500-17","genre":"500","name":"アオノハネ","pen":"幸 sachi","hall":"東1","block":"エ","space":"28a","pr":""},{"id":"500-18","genre":"500","name":"アニ統！","pen":"アニメ統計","hall":"東1","block":"ケ","space":"54b","pr":""},{"id":"500-19","genre":"500","name":"アオ宍山荘","pen":"アオ宍","hall":"東1","block":"ク","space":"12a","pr":""},{"id":"500-20","genre":"500","name":"夜食のトマトアイス","pen":"アリス","hall":"東1","block":"ク","space":"23b","pr":""},{"id":"500-21","genre":"500","name":"爆冥アインの錬金工房","pen":"爆冥アイン","hall":"東1","block":"ウ","space":"26a","pr":""},{"id":"500-22","genre":"500","name":"ポケットの中のアメ","pen":"10そば","hall":"東1","block":"カ","space":"51b","pr":""},{"id":"500-23","genre":"500","name":"あま小屋","pen":"あまみつき","hall":"東1","block":"ア","space":"11a","pr":""},{"id":"500-24","genre":"500","name":"相音光","pen":"相音光","hall":"東1","block":"ア","space":"28ab","pr":""},{"id":"500-25","genre":"500","name":"青ニ彩","pen":"ｙR.","hall":"東1","block":"ウ","space":"28b","pr":""},{"id":"500-26","genre":"500","name":"あつあつフライヤー","pen":"フライング・フライドポテト","hall":"東1","block":"エ","space":"58b","pr":""},{"id":"500-27","genre":"500","name":"あまくち","pen":"ゆる揚げ餅","hall":"東1","block":"オ","space":"08a","pr":""},{"id":"500-28","genre":"500","name":"amaidon","pen":"ニカサレ","hall":"東1","block":"カ","space":"52a","pr":""},{"id":"500-29","genre":"500","name":"UnPre","pen":"穂波てす","hall":"東1","block":"ウ","space":"09a","pr":""},{"id":"500-30","genre":"500","name":"後の祭り","pen":"薄荷","hall":"東1","block":"エ","space":"14a","pr":""},{"id":"500-31","genre":"500","name":"AMZIE","pen":"アムザ","hall":"東1","block":"ウ","space":"27b","pr":""},{"id":"500-32","genre":"500","name":"あおびすます","pen":"MaKi","hall":"東1","block":"ウ","space":"04b","pr":""},{"id":"500-33","genre":"500","name":"あべ屋さん","pen":"あべ","hall":"東1","block":"イ","space":"44b","pr":""},{"id":"500-34","genre":"500","name":"AAeL","pen":"yrisg","hall":"東1","block":"ウ","space":"27a","pr":""},{"id":"500-35","genre":"500","name":"a-minor.","pen":"あゆこ","hall":"東1","block":"サ","space":"44b","pr":["お兄ちゃんの恋人","My Dearest Friends♡"]},{"id":"500-36","genre":"500","name":"あじゃま","pen":"ににふ","hall":"東1","block":"サ","space":"45b","pr":""},{"id":"500-37","genre":"500","name":"ARE","pen":"有馬泉","hall":"東1","block":"ケ","space":"59a","pr":""},{"id":"500-38","genre":"500","name":"青いくるま","pen":"上若あお","hall":"東1","block":"コ","space":"22a","pr":""},{"id":"500-39","genre":"500","name":"あ層","pen":"あそう","hall":"東1","block":"コ","space":"57a","pr":""},{"id":"500-40","genre":"500","name":"蒼蒼屋-aoiya-","pen":"蒼依 桜","hall":"東1","block":"サ","space":"48a","pr":""},{"id":"500-41","genre":"500","name":"Anfield","pen":"yas0","hall":"東1","block":"シ","space":"19b","pr":""},{"id":"500-42","genre":"500","name":"あらばすた","pen":"おぬか","hall":"東1","block":"シ","space":"60a","pr":["DUTY LOG"]},{"id":"500-43","genre":"500","name":"ゆらゆら庵","pen":"らあゆ","hall":"東1","block":"ウ","space":"42b","pr":""},{"id":"500-44","genre":"500","name":"Twilight Amaranth","pen":"葡萄染紫暮","hall":"東1","block":"エ","space":"49b","pr":""},{"id":"500-45","genre":"500","name":"UA","pen":"寺本薫","hall":"東1","block":"エ","space":"01a","pr":""},{"id":"500-46","genre":"500","name":"west_isle","pen":"すかじん","hall":"東1","block":"ケ","space":"37a","pr":""},{"id":"500-47","genre":"500","name":"ふじみや","pen":"ふじみや(HUJIMIYA)","hall":"東1","block":"コ","space":"06ab","pr":""},{"id":"500-48","genre":"500","name":"vif","pen":"しぐさ","hall":"東1","block":"ク","space":"36ab","pr":""},{"id":"500-49","genre":"500","name":"CielSanctuaire","pen":"Tipto","hall":"東1","block":"ウ","space":"43b","pr":""},{"id":"500-50","genre":"500","name":"シラストア","pen":"おシラ","hall":"東1","block":"ク","space":"37a","pr":["アオイちゃんはドラゴン先生で卒業シたい","ハサオイマガジンvol3.5 RESORT"]},{"id":"500-51","genre":"500","name":"しまひつじ","pen":"うなづき","hall":"東1","block":"コ","space":"58b","pr":""},{"id":"500-52","genre":"500","name":"プチ・カプチーノ","pen":"芳乃奈々樹","hall":"東1","block":"オ","space":"09b","pr":""},{"id":"500-53","genre":"500","name":"栃木アニソン委員会","pen":"鴇羽タクミ","hall":"東1","block":"コ","space":"02a","pr":""},{"id":"500-54","genre":"500","name":"北謳寮通信社","pen":"武振知彦","hall":"東1","block":"コ","space":"28b","pr":""},{"id":"500-55","genre":"500","name":"くるっぽー","pen":"ぱと","hall":"東1","block":"キ","space":"16a","pr":""},{"id":"500-56","genre":"500","name":"イチニチメ","pen":"エムオカ","hall":"東1","block":"コ","space":"02b","pr":""},{"id":"500-57","genre":"500","name":"ストロベリーフィールズ","pen":"なめろ","hall":"東1","block":"ク","space":"09b","pr":""},{"id":"500-58","genre":"500","name":"なむあーる","pen":"ちゃなつ！","hall":"東1","block":"ウ","space":"31a","pr":""},{"id":"500-59","genre":"500","name":"モケット団！","pen":"あもん","hall":"東1","block":"ア","space":"25ab","pr":""},{"id":"500-60","genre":"500","name":"ふりねこ庭","pen":"猫夢にゃむ","hall":"東1","block":"カ","space":"01a","pr":""},{"id":"500-61","genre":"500","name":"Lussekatter","pen":"unbelievable","hall":"東1","block":"オ","space":"42b","pr":""},{"id":"500-62","genre":"500","name":"芋づるナイトメア","pen":"でいめあ！","hall":"東1","block":"キ","space":"20ab","pr":""},{"id":"500-63","genre":"500","name":"旭塾","pen":"旭亮","hall":"東2","block":"ス","space":"03a","pr":""},{"id":"500-64","genre":"500","name":"夢現工房","pen":"MuGen","hall":"東1","block":"カ","space":"40b","pr":""},{"id":"500-65","genre":"500","name":"もちふわガーデン","pen":"アイミ","hall":"東1","block":"キ","space":"13b","pr":""},{"id":"500-66","genre":"500","name":"烏魚子","pen":"青雨アメ","hall":"東1","block":"ウ","space":"21a","pr":""},{"id":"500-67","genre":"500","name":"まったり陽楽想","pen":"綺沙羅キリア","hall":"東1","block":"ク","space":"10a","pr":""},{"id":"500-68","genre":"500","name":"オコメチルドレン","pen":"おしぼり,いけ,toco,アサゲン,とうや","hall":"東1","block":"ケ","space":"07b","pr":""},{"id":"500-69","genre":"500","name":"みずいろのＫｏｉ","pen":"赤毛のアン","hall":"東1","block":"シ","space":"32a","pr":["Morning Blue 33"]},{"id":"500-70","genre":"500","name":"ツインゲート","pen":"惑星, アナきら","hall":"東1","block":"カ","space":"17a","pr":""},{"id":"500-71","genre":"500","name":"このはも","pen":"このはも","hall":"東1","block":"オ","space":"43a","pr":""},{"id":"500-72","genre":"500","name":"青星洞々","pen":"無有＠ちんすけ","hall":"東1","block":"コ","space":"10a","pr":""},{"id":"500-73","genre":"500","name":"翠錬ノ華","pen":"翠葉suiyou","hall":"東1","block":"エ","space":"09b","pr":""},{"id":"500-74","genre":"500","name":"氾濫電源開発","pen":"空布","hall":"東1","block":"ウ","space":"40b","pr":""},{"id":"500-75","genre":"500","name":"Ｍｅｌｔｙ ｂｒａｉｎ","pen":"紫貴くれる","hall":"東1","block":"シ","space":"14b","pr":""},{"id":"500-76","genre":"500","name":"まっさら","pen":"佐倉まさち","hall":"東1","block":"ア","space":"09b","pr":""},{"id":"500-77","genre":"500","name":"CoconutTree","pen":"森島範子","hall":"東1","block":"ケ","space":"01a","pr":""},{"id":"500-78","genre":"500","name":"ケーンはまだ","pen":"黒囲大門","hall":"東1","block":"サ","space":"51a","pr":""},{"id":"500-79","genre":"500","name":"とりはむほりっく","pen":"山村うみ","hall":"東1","block":"イ","space":"08a","pr":["推しが誘惑してくるんだが！？"]},{"id":"500-80","genre":"500","name":"FLAME","pen":"身堂颯","hall":"東1","block":"サ","space":"30b","pr":""},{"id":"500-81","genre":"500","name":"Solar-day","pen":"そる","hall":"東1","block":"コ","space":"01b","pr":""},{"id":"500-82","genre":"500","name":"LiliumCasablanca","pen":"五月雨葉月，他","hall":"東1","block":"ア","space":"13ab","pr":""},{"id":"500-83","genre":"500","name":"血祭屋本舗","pen":"小芥子,夕凪薫","hall":"東1","block":"カ","space":"16b","pr":["君と過ごすこの日々を","勝ち取れ！プリン・ア・ラ・モード"]},{"id":"500-84","genre":"500","name":"しらはねさん","pen":"雑草主食県民","hall":"東1","block":"シ","space":"48b","pr":["「Ich liebe dich！」「は！？」","絶対めぶすずラッキーなアレ発生回","見てるよ。"]},{"id":"500-85","genre":"500","name":"ねいきっどがん","pen":"よこす","hall":"東1","block":"ウ","space":"36b","pr":["彩葉っ…！本音を教えて！","TOP SECRET！Archive！コハル＆ハナコ編","TOP SECRET！Archive！アコ編"]},{"id":"500-86","genre":"500","name":"弦惚党","pen":"ヒロインピンチ好き(starseed_200)","hall":"東1","block":"カ","space":"16a","pr":["キャンプ！Camp！Ca(ハート)p！"]},{"id":"500-87","genre":"500","name":"腫々物産展","pen":"はれものタン","hall":"東1","block":"ク","space":"38b","pr":["Secret Night","いいこいいこしてあげる！"]},{"id":"500-88","genre":"500","name":"あたらよ","pen":"みなもと","hall":"東1","block":"ケ","space":"32a","pr":["ゴールデンカムイに出てくるモノを見に行こう-原作編-","ゴールデンカムイに出てくるモノを見に行こう-実写編-"]},{"id":"500-89","genre":"500","name":"よくやった！","pen":"きよすみ","hall":"東1","block":"ク","space":"54b","pr":["よくやった！DP＆HGSSギャグ漫画再録集","トバリノマトメ"]},{"id":"500-90","genre":"500","name":"ごーるでんぱらっちょ","pen":"わっちょ","hall":"東1","block":"コ","space":"20a","pr":["YESTERDAY LOGDATA"]},{"id":"500-91","genre":"500","name":"ぐんはっく","pen":"軍手","hall":"東1","block":"カ","space":"07ab","pr":["GUNHACK Vol.6 『リコリス・リコイル』特集","GUNHACK Vol.5 『宇宙よりも遠い場所』特集"]},{"id":"500-92","genre":"500","name":"落陽小景","pen":"高嶺ねる","hall":"東1","block":"シ","space":"54a","pr":["きょうのわたしのえらびかた","君が好きだから、","Only us"]},{"id":"500-93","genre":"500","name":"MH.","pen":"ヤマグチコウジ","hall":"東1","block":"エ","space":"19b","pr":""}],"alternates":[{"name":"アイカツと私","hall":"東1","block":"コ","space":"24b"},{"name":"ＯＦＦ","hall":"東1","block":"ウ","space":"07b"},{"name":"Ａｍａｚｏｎ．ｃｏｍ","hall":"東1","block":"ソ","space":"10a"},{"name":"大福茶","hall":"東1","block":"チ","space":"11b"},{"name":"どらみ","hall":"東1","block":"タ","space":"26b"},{"name":"ぴすたちお","hall":"東1","block":"タ","space":"29a"},{"name":"姫宮製作所","hall":"東1","block":"ク","space":"25b"},{"name":"星空モチーフの会","hall":"東1","block":"エ","space":"13b"},{"name":"なのはなうさぎ","hall":"東1","block":"シ","space":"47b"},{"name":"どーせあいかわらず","hall":"東1","block":"タ","space":"12a"}]};
+
+const POS = {"東1|ス":1,"東1|シ":2,"東1|サ":3,"東1|コ":4,"東1|ケ":5,"東1|ク":6,"東1|キ":7,"東1|カ":8,"東1|オ":9,"東1|エ":10,"東1|ウ":11,"東1|イ":12,"東1|ア":13,"東2|ハ":1,"東2|ノ":2,"東2|ヌ":3,"東2|ニ":4,"東2|ナ":5,"東2|ト":6,"東2|テ":7,"東2|ツ":8,"東2|チ":9,"東2|タ":10,"東2|ソ":11,"東2|セ":12,"東2|ア":11.5,"東2|ス":1};
+const POSHALL = {"東2|ス":"東1"};
+const KANA = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン".split("");
+const HALL_COLS = {
+  "東1": ["ス","シ","サ","コ","ケ","ク","キ","カ","オ","エ","ウ","イ","ア"],
+  "東2": ["ハ","ノ","ヌ","ニ","ナ","ト","テ","ツ","チ","タ","ソ","セ"]
+};
+
+// Item-level localStorage helpers (safe for concurrent mini-app sync)
+const PFX = "c109_navi_aikatsu_";
+function lsGet(k, def=""){ try{ const v = localStorage.getItem(PFX+k); return v===null ? def : v; }catch(e){ return def; } }
+function lsSet(k, v){ try{ if(v==="" || v===null || v===false) localStorage.removeItem(PFX+k); else localStorage.setItem(PFX+k, String(v)); }catch(e){} }
+
+function getAdded(){ try{ return JSON.parse(lsGet("added", "[]")); }catch(e){ return []; } }
+function saveAdded(arr){ try{ localStorage.setItem(PFX+"added", JSON.stringify(arr)); }catch(e){} }
+
+function isGo(id){ return lsGet("go_"+id) === "1"; }
+function isDone(id){ return lsGet("done_"+id) === "1"; }
+function getPrice(id){ return parseInt(lsGet("price_"+id, "0"), 10) || 0; }
+function getX(id){ return lsGet("x_"+id, ""); }
+function getMemo(id){ return lsGet("memo_"+id, ""); }
+
+function allCircles(){ return DATA.circles.concat(getAdded()); }
+
+function posHall(c){ return POSHALL[c.hall+"|"+c.block] || c.hall; }
+function posX(c){
+  const k = c.hall+"|"+c.block;
+  if(k in POS) return POS[k];
+  const ki = KANA.indexOf(c.block);
+  return 50 + (ki < 0 ? 0.99 : ki/100);
+}
+function spaceKey(sp){
+  const m = /^(\d+)(.*)$/.exec(sp || "");
+  return m ? [parseInt(m[1], 10), m[2]] : [999, sp || ""];
+}
+function cmpSpace(a, b){
+  const ka = spaceKey(a), kb = spaceKey(b);
+  return ka[0] - kb[0] || (ka[1] < kb[1] ? -1 : ka[1] > kb[1] ? 1 : 0);
+}
+function routeSort(list, start){
+  const ho = start === "東2" ? ["東2","東1"] : ["東1","東2"];
+  const dir = start === "東1" ? -1 : 1;
+  return list.slice().sort((a,b) => {
+    let d = ho.indexOf(posHall(a)) - ho.indexOf(posHall(b));
+    if(d) return d;
+    d = dir * (posX(a) - posX(b));
+    if(d) return d;
+    return cmpSpace(a.space, b.space);
+  });
+}
+function yen(n){ return "¥" + Number(n || 0).toLocaleString("ja-JP"); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function normX(x){
+  const s = (x||"").trim().replace(/^@/,"").replace(/^https?:\/\/(x|twitter)\.com\//,"").split(/[/?#]/)[0];
+  return s;
+}
+
+let ui = { tab:"list", start:"東1", genre:"all", onlyGo:false, hideDone:false, q:"", mapSel:null };
+
+function updateStats(){
+  const all = allCircles();
+  const gos = all.filter(c => isGo(c.id));
+  const dones = gos.filter(c => isDone(c.id));
+  let totalYen = 0, remYen = 0;
+  gos.forEach(c => {
+    const p = getPrice(c.id);
+    totalYen += p;
+    if(!isDone(c.id)) remYen += p;
+  });
+  document.getElementById("stGo").textContent = gos.length + "件";
+  document.getElementById("stDone").textContent = dones.length + " / " + gos.length;
+  document.getElementById("stYen").textContent = yen(totalYen);
+  document.getElementById("stRem").textContent = dones.length > 0 ? ("残り " + yen(remYen)) : "予算合計";
+}
+
+function renderCircleCard(c){
+  const go = isGo(c.id);
+  const done = isDone(c.id);
+  const price = lsGet("price_"+c.id, "");
+  const x = getX(c.id);
+  const memo = getMemo(c.id);
+  const xUser = normX(x);
+  const xBtn = xUser ? `<a class="x-link" href="https://x.com/${esc(xUser)}" target="_blank" rel="noopener">Xを見る</a>` : "";
+  const cls = "c-item" + (done ? " is-done" : (go ? " is-go" : ""));
+  return `
+    <div class="${cls}" data-id="${esc(c.id)}">
+      <div class="c-top">
+        <div>
+          <span class="c-loc">${esc(c.hall)} ${esc(c.block)}-${esc(c.space)}</span>
+          <span class="c-genre">ジャンル${esc(c.genre||"追加")}</span>
+          <div class="c-name">${esc(c.name)}</div>
+          ${c.pen ? `<div class="c-pen">${esc(c.pen)}</div>` : ""}
+          ${c.pr ? `<div class="c-pr">${esc(c.pr)}</div>` : ""}
+        </div>
+        <div class="c-actions">
+          <button type="button" class="btn-go ${go?"on":""}" data-act="go">${go?"⭐ 予定中":"＋ 行く"}</button>
+          ${go ? `<button type="button" class="btn-done ${done?"on":""}" data-act="done">${done?"✓ 巡回済":"未巡回"}</button>` : ""}
+        </div>
+      </div>
+      <div class="c-inputs">
+        <input type="number" inputmode="numeric" placeholder="予算 ¥" value="${esc(price)}" data-field="price">
+        <input type="text" placeholder="X (@id)" value="${esc(x)}" data-field="x">
+      </div>
+      <div class="c-memo-row">
+        <input type="text" placeholder="メモ（新刊・既刊・注意点など）" value="${esc(memo)}" data-field="memo">
+        ${xBtn}
+      </div>
+    </div>
+  `;
+}
+
+function bindCardEvents(container){
+  container.onclick = e => {
+    const btn = e.target.closest("button[data-act]");
+    if(!btn) return;
+    const item = btn.closest(".c-item");
+    if(!item) return;
+    const id = item.dataset.id;
+    const act = btn.dataset.act;
+    if(act === "go"){
+      const next = !isGo(id);
+      lsSet("go_"+id, next ? "1" : "");
+      if(!next) lsSet("done_"+id, "");
+      renderAll();
+    } else if(act === "done"){
+      lsSet("done_"+id, !isDone(id) ? "1" : "");
+      renderAll();
+    }
+  };
+  container.oninput = e => {
+    const inp = e.target.closest("input[data-field]");
+    if(!inp) return;
+    const item = inp.closest(".c-item");
+    if(!item) return;
+    const id = item.dataset.id;
+    const f = inp.dataset.field;
+    lsSet(f+"_"+id, inp.value.trim());
+    if(f === "price") updateStats();
+  };
+}
+
+function renderList(){
+  const q = ui.q.trim().toLowerCase();
+  let list = routeSort(allCircles(), ui.start);
+  list = list.filter(c => {
+    if(ui.genre !== "all" && String(c.genre) !== ui.genre) return false;
+    if(ui.onlyGo && !isGo(c.id)) return false;
+    if(ui.hideDone && isDone(c.id)) return false;
+    if(q){
+      const hay = [c.name, c.pen, c.hall, c.block+c.space, c.block+"-"+c.space, c.pr, getMemo(c.id), getX(c.id)].join(" ").toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  document.getElementById("listCount").textContent = `表示中: ${list.length}件（${ui.start}スタート順）`;
+  const el = document.getElementById("circleList");
+  el.innerHTML = list.length ? list.map(renderCircleCard).join("") : `<div class="card"><p class="note" style="margin:0">条件に合うサークルがありません。</p></div>`;
+}
+
+function renderGo(){
+  const gos = routeSort(allCircles().filter(c => isGo(c.id)), ui.start);
+  const el = document.getElementById("goList");
+  el.innerHTML = gos.length ? gos.map(renderCircleCard).join("") : `<div class="card"><p class="note" style="margin:0">まだ「行く予定」がありません。リストから「＋ 行く」を押してみてください。</p></div>`;
+}
+
+function renderMap(){
+  const all = allCircles();
+  const byHB = {};
+  all.forEach(c => {
+    const k = c.hall + "|" + c.block;
+    if(!byHB[k]) byHB[k] = [];
+    byHB[k].push(c);
+  });
+
+  const area = document.getElementById("mapArea");
+  area.innerHTML = ["東1", "東2"].map(hall => {
+    const cols = HALL_COLS[hall];
+    return `
+      <div class="hall-box">
+        <div class="hall-title"><span>${hall}ホール</span><span class="note" style="margin:0">← 西 / 東 →</span></div>
+        <div class="block-row" style="grid-template-columns:repeat(${cols.length}, minmax(0,1fr))">
+          ${cols.map(blk => {
+            const k = hall + "|" + blk;
+            const arr = byHB[k] || [];
+            const goCnt = arr.filter(c => isGo(c.id)).length;
+            const sel = ui.mapSel === k;
+            return `
+              <button type="button" class="blk-btn ${arr.length?"has-c":""} ${goCnt?"has-go":""} ${sel?"sel":""}" data-hb="${esc(k)}">
+                ${goCnt ? `<span class="blk-badge">${goCnt}</span>` : ""}
+                ${esc(blk)}
+                <span class="blk-cnt">${arr.length}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const selCard = document.getElementById("mapSelectedCard");
+  if(ui.mapSel){
+    const [h, b] = ui.mapSel.split("|");
+    const list = routeSort(all.filter(c => c.hall === h && c.block === b), ui.start);
+    document.getElementById("mapSelectedTitle").textContent = `${h} ${b}ブロック（${list.length}件）`;
+    document.getElementById("mapCircleList").innerHTML = list.length ? list.map(renderCircleCard).join("") : `<p class="note">このブロックに該当サークルはありません。</p>`;
+    selCard.classList.remove("hidden");
+  } else {
+    selCard.classList.add("hidden");
+  }
+}
+
+function renderAlts(){
+  const addedIds = new Set(getAdded().map(a => a.id));
+  const el = document.getElementById("altList");
+  el.innerHTML = DATA.alternates.map(c => {
+    const already = addedIds.has(c.id);
+    return `
+      <div class="c-item">
+        <div class="c-top">
+          <div>
+            <span class="c-loc">${esc(c.hall)} ${esc(c.block)}-${esc(c.space)}</span>
+            <div class="c-name">${esc(c.name)}</div>
+            ${c.pen ? `<div class="c-pen">${esc(c.pen)}</div>` : ""}
+          </div>
+          <button type="button" class="btn ${already?"ghost":""}" data-add-alt="${esc(c.id)}" ${already?"disabled":""}>${already?"追加済み":"追加"}</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderAll(){
+  updateStats();
+  if(ui.tab === "list") renderList();
+  else if(ui.tab === "go") renderGo();
+  else if(ui.tab === "map") renderMap();
+  else if(ui.tab === "tools") renderAlts();
+}
+
+// Tab switching
+document.getElementById("mainTabs").onclick = e => {
+  const b = e.target.closest("button[data-tab]");
+  if(!b) return;
+  ui.tab = b.dataset.tab;
+  document.querySelectorAll("#mainTabs button").forEach(x => x.classList.toggle("on", x === b));
+  ["list","go","map","tools"].forEach(t => document.getElementById("tab-"+t).classList.toggle("hidden", t !== ui.tab));
+  renderAll();
+};
+
+// Filters
+document.getElementById("startSeg").onclick = e => {
+  const b = e.target.closest("button[data-start]");
+  if(!b) return;
+  ui.start = b.dataset.start;
+  document.querySelectorAll("#startSeg button").forEach(x => x.classList.toggle("on", x === b));
+  renderAll();
+};
+document.getElementById("genreSeg").onclick = e => {
+  const b = e.target.closest("button[data-genre]");
+  if(!b) return;
+  ui.genre = b.dataset.genre;
+  document.querySelectorAll("#genreSeg button").forEach(x => x.classList.toggle("on", x === b));
+  renderAll();
+};
+document.getElementById("onlyGoChip").onclick = e => {
+  ui.onlyGo = !ui.onlyGo;
+  e.currentTarget.classList.toggle("on", ui.onlyGo);
+  renderAll();
+};
+document.getElementById("hideDoneChip").onclick = e => {
+  ui.hideDone = !ui.hideDone;
+  e.currentTarget.classList.toggle("on", ui.hideDone);
+  renderAll();
+};
+document.getElementById("searchInput").oninput = e => {
+  ui.q = e.target.value;
+  renderList();
+};
+
+// Map click
+document.getElementById("mapArea").onclick = e => {
+  const b = e.target.closest("button[data-hb]");
+  if(!b) return;
+  ui.mapSel = b.dataset.hb;
+  renderMap();
+};
+
+// Bind card lists
+bindCardEvents(document.getElementById("circleList"));
+bindCardEvents(document.getElementById("goList"));
+bindCardEvents(document.getElementById("mapCircleList"));
+
+// Route text generator
+document.getElementById("genRouteBtn").onclick = () => {
+  const gos = routeSort(allCircles().filter(c => isGo(c.id)), ui.start);
+  const lines = gos.map((c, i) => {
+    const p = getPrice(c.id);
+    const d = isDone(c.id) ? "[済] " : "";
+    return `${i+1}. ${d}${c.hall} ${c.block}-${c.space} ${c.name}${p ? " ("+yen(p)+")" : ""}`;
+  });
+  const total = gos.reduce((s,c) => s + getPrice(c.id), 0);
+  const text = lines.length ? `【C109 2日目 アイカツ巡回順（${ui.start}〜）】\n` + lines.join("\n") + `\n合計予算: ${yen(total)}（${gos.length}件）` : "行く予定がありません。";
+  const box = document.getElementById("routeOut");
+  box.value = text;
+  document.getElementById("routeBoxWrap").classList.remove("hidden");
+  const status = document.getElementById("copyStatus");
+  status.textContent = "上のテキストを長押ししてコピーしてください。";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      status.textContent = "クリップボードにコピーしました！（下の枠から長押しコピーもできます）";
+    }).catch(() => {
+      box.focus();
+      box.select();
+    });
+  } else {
+    box.focus();
+    box.select();
+  }
+};
+
+document.getElementById("toggleDoneAllBtn").onclick = () => {
+  allCircles().forEach(c => lsSet("done_"+c.id, ""));
+  renderAll();
+};
+
+// Manual add
+document.getElementById("addCircleBtn").onclick = () => {
+  const hall = document.getElementById("addHall").value;
+  const spRaw = document.getElementById("addSpace").value.trim();
+  const name = document.getElementById("addName").value.trim();
+  const pen = document.getElementById("addPen").value.trim();
+  const price = document.getElementById("addPrice").value.trim();
+  const x = document.getElementById("addX").value.trim();
+  if(!name){ document.getElementById("addMsg").textContent = "サークル名を入れてください。"; return; }
+  const m = /^([^\d\s-]+)[\s-]*(.*)$/.exec(spRaw);
+  const block = m ? m[1] : "他";
+  const space = m ? (m[2] || "") : spRaw;
+  const id = "custom-" + Date.now();
+  const added = getAdded();
+  added.push({ id, genre:"追加", name, pen, hall, block, space, pr:"" });
+  saveAdded(added);
+  lsSet("go_"+id, "1");
+  if(price) lsSet("price_"+id, price);
+  if(x) lsSet("x_"+id, x);
+  document.getElementById("addSpace").value = "";
+  document.getElementById("addName").value = "";
+  document.getElementById("addPen").value = "";
+  document.getElementById("addPrice").value = "";
+  document.getElementById("addX").value = "";
+  document.getElementById("addMsg").textContent = `「${name}」を行く予定に追加しました！`;
+  updateStats();
+};
+
+// Alternates add
+document.getElementById("altList").onclick = e => {
+  const b = e.target.closest("button[data-add-alt]");
+  if(!b) return;
+  const c = DATA.alternates.find(x => x.id === b.dataset.addAlt);
+  if(!c) return;
+  const added = getAdded();
+  if(!added.some(x => x.id === c.id)){
+    added.push(c);
+    saveAdded(added);
+  }
+  lsSet("go_"+c.id, "1");
+  renderAll();
+};
+
+// Backup & Export
+document.getElementById("dlJsonBtn").onclick = e => {
+  const dump = { added: getAdded(), items: {} };
+  allCircles().forEach(c => {
+    const o = {};
+    if(isGo(c.id)) o.go = true;
+    if(isDone(c.id)) o.done = true;
+    const p = lsGet("price_"+c.id); if(p) o.price = p;
+    const x = getX(c.id); if(x) o.x = x;
+    const m = getMemo(c.id); if(m) o.memo = m;
+    if(Object.keys(o).length) dump.items[c.id] = o;
+  });
+  const blob = new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" });
+  e.currentTarget.href = URL.createObjectURL(blob);
+  document.getElementById("backupMsg").textContent = "JSONバックアップを作成しました。";
+};
+
+document.getElementById("dlCsvBtn").onclick = e => {
+  const rows = [["行く予定","巡回済","ホール","ブロック","スペース","ジャンル","サークル名","ペンネーム","予算","X","メモ"]];
+  routeSort(allCircles(), ui.start).forEach(c => {
+    rows.push([
+      isGo(c.id)?"1":"0", isDone(c.id)?"1":"0",
+      c.hall, c.block, c.space, c.genre||"", c.name, c.pen||"",
+      lsGet("price_"+c.id,""), getX(c.id), getMemo(c.id)
+    ]);
+  });
+  const csv = "\uFEFF" + rows.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(",")).join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  e.currentTarget.href = URL.createObjectURL(blob);
+  document.getElementById("backupMsg").textContent = "CSVファイルを作成しました。";
+};
+
+document.getElementById("importFile").onchange = e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const d = JSON.parse(r.result);
+      if(Array.isArray(d.added)) saveAdded(d.added);
+      if(d.items && typeof d.items === "object"){
+        Object.entries(d.items).forEach(([id, o]) => {
+          lsSet("go_"+id, o.go ? "1" : "");
+          lsSet("done_"+id, o.done ? "1" : "");
+          lsSet("price_"+id, o.price || "");
+          lsSet("x_"+id, o.x || "");
+          lsSet("memo_"+id, o.memo || "");
+        });
+      }
+      document.getElementById("backupMsg").textContent = "バックアップを読み込みました！";
+      renderAll();
+    }catch(err){
+      document.getElementById("backupMsg").textContent = "読み込みに失敗しました（JSON形式を確認してください）。";
+    }
+  };
+  r.readAsText(f);
+};
+
+// Reset inline confirmation
+document.getElementById("askResetBtn").onclick = () => document.getElementById("resetConfirmBox").classList.add("show");
+document.getElementById("cancelResetBtn").onclick = () => document.getElementById("resetConfirmBox").classList.remove("show");
+document.getElementById("doResetBtn").onclick = () => {
+  try{
+    Object.keys(localStorage).forEach(k => { if(k.startsWith(PFX)) localStorage.removeItem(k); });
+  }catch(e){}
+  document.getElementById("resetConfirmBox").classList.remove("show");
+  document.getElementById("backupMsg").textContent = "すべてリセットしました。";
+  renderAll();
+};
+
+renderAll();
+</script>
+</body>
+</html>
