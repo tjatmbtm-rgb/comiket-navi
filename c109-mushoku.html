@@ -390,8 +390,8 @@ input:focus {
   cursor: pointer;
 }
 .now-chip:active { background: var(--accent-soft); border-color: var(--accent); }
-.now-input-row { display: flex; gap: 6px; align-items: center; }
-.now-input-row input { padding: 6px 9px; font-size: 12.5px; flex: 1 1 auto; min-width: 0; }
+.now-input-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.now-input-row input { padding: 6px 9px; font-size: 12.5px; flex: 1 1 150px; min-width: 0; }
 /* 次の未巡回ブロックへジャンプ */
 .jump-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .btn-jump {
@@ -754,7 +754,7 @@ textarea.route-out {
     <div class="now-edit hidden" id="nowEdit">
       <div class="now-chips" id="nowChips"></div>
       <div class="now-input-row">
-        <input type="text" id="nowInput" maxlength="40" placeholder="例: 東7 G 南側 / 南1 コンビニ前">
+        <input type="text" id="nowInput" maxlength="40" placeholder="例: 東7 G 南側">
         <button type="button" class="now-btn on" id="nowSaveBtn">記録</button>
         <button type="button" class="now-btn" id="nowClearBtn">クリア</button>
       </div>
