@@ -558,6 +558,33 @@ textarea.route-out {
   font-family: inherit;
   margin-top: 8px;
 }
+.block-row.auto { grid-template-columns: repeat(auto-fit, minmax(42px, 1fr)); }
+.btn-del {
+  appearance: none;
+  border: 1px solid #d9384a;
+  background: transparent;
+  color: #d9384a;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  min-width: 78px;
+}
+.btn-del.armed { background: #d9384a; border-color: #d9384a; color: #fff; }
+.x-warn { font-size: 11px; color: var(--warn); font-weight: 700; flex-shrink: 0; }
+.note.err { color: #d9384a; font-weight: 700; }
+.note.ok { color: var(--ok); }
+@media (max-width: 360px) {
+  .tabs { grid-template-columns: repeat(2, 1fr); }
+  .tabs button { font-size: 11.5px; padding: 8px 2px; }
+}
+@media (max-width: 430px) {
+  .blk-btn { font-size: 12px; padding: 9px 1px; }
+  .blk-cnt { font-size: 8.5px; }
+  .blk-badge { font-size: 9px; min-width: 15px; height: 15px; line-height: 15px; }
+  .c-inputs { grid-template-columns: 96px 1fr; }
+}
 .hidden { display: none !important; }
 @media (min-width: 820px) {
   .wide-2col {
@@ -653,8 +680,21 @@ textarea.route-out {
   <section id="tab-map" class="hidden">
     <div class="card">
       <h2>🗺️ 東1・東2 ブロック配置マップ</h2>
-      <p class="note">上が北（壁側）、下が南（入口側）。<b style="color:var(--accent-dark)">ピンクの数字</b>はそのブロックの<b>未巡回の件数</b>、<b style="color:var(--ok)">緑の✓</b>は予定がすべて巡回済み。タップすると下にそのブロックのサークルが出ます。</p>
+      <div class="controls" style="margin-bottom:8px">
+        <div class="seg" id="daySegMap">
+          <button type="button" data-day="全日" class="on">全日</button>
+          <button type="button" data-day="1日目">1日目</button>
+          <button type="button" data-day="2日目">2日目</button>
+          <button type="button" data-day="3日目">3日目</button>
+        </div>
+        <span class="note" id="mapScope" style="margin:0"></span>
+      </div>
+      <p class="note">上が北（壁側）、下が南（入口側）。各マスの数字は<b>登録数</b>、<b style="color:var(--accent)">ピンクのバッジ</b>はそのブロックの<b>未巡回の件数</b>、<b style="color:var(--ok)">緑の✓</b>は予定がすべて巡回済み。タップすると下にそのブロックのサークルが出ます。</p>
       <div class="map-grid-wrap" id="mapArea"></div>
+      <div class="hidden" id="mapOtherWrap" style="margin-top:10px">
+        <p class="note" style="margin:0 0 6px;font-weight:800;color:var(--ink)">その他のホール（手動追加分）</p>
+        <div class="map-grid-wrap" id="mapOther"></div>
+      </div>
       <div class="warn-box">⚠️ ブロック単位の目安配置です。正確な島内の位置はWebカタログ会場図でご確認ください。</div>
     </div>
     <div class="card hidden" id="mapSelectedCard">
@@ -692,12 +732,18 @@ textarea.route-out {
             <input type="text" id="addName" placeholder="サークル名（必須）">
             <input type="text" id="addPen" placeholder="ペンネーム（任意）">
             <div style="display:grid;grid-template-columns:120px 1fr;gap:8px">
-              <input type="number" id="addPrice" placeholder="予算 ¥" inputmode="numeric">
+              <input type="text" inputmode="numeric" maxlength="7" id="addPrice" placeholder="予算 ¥">
               <input type="text" id="addX" placeholder="X (@なしでもOK)">
             </div>
             <button type="button" class="btn" id="addCircleBtn">行く予定に追加する</button>
             <p class="note" id="addMsg" style="margin:0;color:var(--ok)"></p>
           </div>
+        </div>
+
+        <div class="card">
+          <h2>📋 追加したサークル<span id="addedCount" class="note" style="font-weight:700"></span></h2>
+          <p class="note">手動追加・候補から追加したサークルです。削除は「削除」を2回押すと消えます。</p>
+          <div class="circle-list" id="addedList"></div>
         </div>
 
         <div class="card">
@@ -769,11 +815,11 @@ function lsGet(k, def=""){ try{ const v = localStorage.getItem(PFX+k); return v=
 function lsSet(k, v){ try{ if(v==="" || v===null || v===false) localStorage.removeItem(PFX+k); else localStorage.setItem(PFX+k, String(v)); }catch(e){} }
 
 function getAdded(){ try{ return JSON.parse(lsGet("added", "[]")); }catch(e){ return []; } }
-function saveAdded(arr){ try{ localStorage.setItem(PFX+"added", JSON.stringify(arr)); }catch(e){} }
+function saveAdded(arr){ try{ if(!arr || !arr.length) localStorage.removeItem(PFX+"added"); else localStorage.setItem(PFX+"added", JSON.stringify(arr)); }catch(e){} }
 
 function isGo(id){ return lsGet("go_"+id) === "1"; }
 function isDone(id){ return lsGet("done_"+id) === "1"; }
-function getPrice(id){ return parseInt(lsGet("price_"+id, "0"), 10) || 0; }
+function getPrice(id){ const n = parseInt(lsGet("price_"+id, "0"), 10); return isFinite(n) && n > 0 ? Math.min(n, 9999999) : 0; }
 function getX(id){ return lsGet("x_"+id, ""); }
 function getMemo(id){ return lsGet("memo_"+id, ""); }
 function getDay(id){ return lsGet("day_"+id, ""); }
@@ -781,6 +827,7 @@ function dayOf(c){ return getDay(c.id) || c.day || "2日目"; }
 function dayRank(day){ const i = DAYS.indexOf(day); return i < 0 ? DAYS.length : i; }
 
 function allCircles(){ return DATA.circles.concat(getAdded()); }
+function addedSet(){ return new Set(getAdded().map(a => a.id)); }
 
 function posHall(c){ return POSHALL[c.hall+"|"+c.block] || c.hall; }
 function posX(c){
@@ -816,12 +863,51 @@ function routeSort(list, start){
 }
 function yen(n){ return "¥" + Number(n || 0).toLocaleString("ja-JP"); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function normX(x){
-  const s = (x||"").trim().replace(/^@/,"").replace(/^https?:\/\/(x|twitter)\.com\//,"").split(/[/?#]/)[0];
-  return s;
+function normText(s){
+  let t = String(s==null?"":s);
+  try { t = t.normalize("NFKC"); } catch(e){}
+  return t.toLowerCase();
 }
+// X の入力からハンドルだけを取り出す。取り出せない（不正な）入力は空文字を返し、リンクを作らない。
+function normX(x){
+  let s = String(x==null?"":x).trim();
+  if(!s) return "";
+  s = s.replace(/^https?:\/\//i, "").replace(/^(www\.|mobile\.)?(x|twitter)\.com\//i, "");
+  s = s.replace(/^@+/, "");
+  if(/\s/.test(s)) return "";
+  s = s.split(/[/?#]/)[0];
+  return /^[A-Za-z0-9_]{1,15}$/.test(s) ? s : "";
+}
+// 予算は 1〜9,999,999 の整数のみ。空・0・負数・小数・非数値・巨大値はここで丸める。
+function cleanPrice(v){
+  let s = String(v==null?"":v);
+  try { s = s.normalize("NFKC"); } catch(e){}
+  s = s.replace(/[,\s¥￥]/g, "");
+  if(!s || s.charAt(0) === "-") return "";
+  if(/e/i.test(s)) return "";
+  const m = /^(\d+)/.exec(s);
+  if(!m) return "";
+  const n = Math.min(parseInt(m[1], 10) || 0, 9999999);
+  return n > 0 ? String(n) : "";
+}
+// 「ツ15b」「ツ-15b」「ツ 15b」「ツ　１５ｂ」などをブロック＋スペースに分解する。
+function parseSpace(raw){
+  let s = String(raw==null?"":raw);
+  try { s = s.normalize("NFKC"); } catch(e){}
+  s = s.replace(/\s+/g," ").trim();
+  if(!s) return { block:"他", space:"" };
+  let m = /^([^\d\s\-–—]+)[\s\-–—]*([0-9][0-9a-zA-Z]*)$/.exec(s);
+  if(m) return { block:m[1], space:m[2] };
+  m = /^([^\d\s\-–—]+)$/.exec(s);
+  if(m) return { block:m[1], space:"" };
+  m = /^([0-9][0-9a-zA-Z]*)$/.exec(s);
+  if(m) return { block:"他", space:m[1] };
+  return { block:"他", space:s };
+}
+function locText(c){ return `${dayOf(c)} ${c.hall} ${c.block}${c.space ? "-" + c.space : ""}`; }
 
 let ui = { tab:"list", start:"東1", day:"全日", genre:"all", onlyGo:false, onlyUndone:false, hideDone:false, q:"", mapSel:null };
+let pendingDel = null;
 
 function updateStats(){
   const all = allCircles();
@@ -852,14 +938,18 @@ function renderCircleCard(c){
   const x = getX(c.id);
   const memo = getMemo(c.id);
   const xUser = normX(x);
-  const xBtn = xUser ? `<a class="x-link" href="https://x.com/${esc(xUser)}" target="_blank" rel="noopener">Xを見る</a>` : "";
+  const xBtn = xUser ? `<a class="x-link" href="https://x.com/${encodeURIComponent(xUser)}" target="_blank" rel="noopener">Xを見る</a>` : "";
+  const xWarn = (x && !xUser) ? `<span class="x-warn">ID形式?</span>` : "";
+  const isAdded = addedSet().has(c.id);
+  const delLabel = pendingDel === c.id ? "本当に削除" : "削除";
+  const delBtn = isAdded ? `<button type="button" class="btn-del${pendingDel === c.id ? " armed" : ""}" data-act="del">${delLabel}</button>` : "";
   const cls = "c-item" + (done ? " is-done" : (go ? " is-go" : ""));
   return `
     <div class="${cls}" data-id="${esc(c.id)}">
       <div class="c-top">
         <div>
-          <span class="c-loc">${esc(dayOf(c))} ${esc(c.hall)} ${esc(c.block)}-${esc(c.space)}</span>
-          <span class="c-genre">ジャンル${esc(c.genre||"追加")}</span>
+          <span class="c-loc">${esc(locText(c))}</span>
+          <span class="c-genre">ジャンル${esc(c.genre || "追加")}</span>
           <div class="c-name">${esc(c.name)}</div>
           ${c.pen ? `<div class="c-pen">${esc(c.pen)}</div>` : ""}
           ${c.pr ? `<div class="c-pr">${esc(c.pr)}</div>` : ""}
@@ -867,18 +957,26 @@ function renderCircleCard(c){
         <div class="c-actions">
           <button type="button" class="btn-go ${go?"on":""}" data-act="go">${go?"⭐ 予定中":"＋ 行く"}</button>
           ${go ? `<button type="button" class="btn-done ${done?"on":""}" data-act="done">${done?"✓ 巡回済":"未巡回"}</button>` : ""}
+          ${delBtn}
         </div>
       </div>
       <div class="c-inputs">
-        <input type="number" inputmode="numeric" placeholder="予算 ¥" value="${esc(price)}" data-field="price">
+        <input type="text" inputmode="numeric" maxlength="7" placeholder="予算 ¥" value="${esc(price)}" data-field="price">
         <input type="text" placeholder="X (@id)" value="${esc(x)}" data-field="x">
       </div>
       <div class="c-memo-row">
         <input type="text" placeholder="メモ（新刊・既刊・注意点など）" value="${esc(memo)}" data-field="memo">
-        ${xBtn}
+        ${xBtn}${xWarn}
       </div>
     </div>
   `;
+}
+
+function deleteCircle(id){
+  saveAdded(getAdded().filter(a => a.id !== id));
+  ["go_","done_","price_","x_","memo_","day_"].forEach(k => lsSet(k+id, ""));
+  pendingDel = null;
+  renderAll();
 }
 
 function bindCardEvents(container){
@@ -890,13 +988,18 @@ function bindCardEvents(container){
     const id = item.dataset.id;
     const act = btn.dataset.act;
     if(act === "go"){
+      pendingDel = null;
       const next = !isGo(id);
       lsSet("go_"+id, next ? "1" : "");
       if(!next) lsSet("done_"+id, "");
       renderAll();
     } else if(act === "done"){
+      pendingDel = null;
       lsSet("done_"+id, !isDone(id) ? "1" : "");
       renderAll();
+    } else if(act === "del"){
+      if(pendingDel === id) deleteCircle(id);
+      else { pendingDel = id; renderAll(); }
     }
   };
   container.oninput = e => {
@@ -906,12 +1009,39 @@ function bindCardEvents(container){
     if(!item) return;
     const id = item.dataset.id;
     const f = inp.dataset.field;
-    lsSet(f+"_"+id, inp.value.trim());
-    if(f === "price") updateStats();
+    if(f === "price"){
+      const clean = cleanPrice(inp.value);
+      if(inp.value !== clean) inp.value = clean;
+      lsSet("price_"+id, clean);
+      updateStats();
+      const g = item.closest(".day-group");
+      if(g) refreshDayHead(g);
+    } else {
+      lsSet(f+"_"+id, inp.value.trim());
+      if(f === "x"){
+        const wrap = item.querySelector(".c-memo-row");
+        const oldBtn = wrap.querySelector(".x-link");
+        const oldWarn = wrap.querySelector(".x-warn");
+        const user = normX(inp.value.trim());
+        if(oldBtn) oldBtn.remove();
+        if(oldWarn) oldWarn.remove();
+        if(user){
+          const a = document.createElement("a");
+          a.className = "x-link";
+          a.href = "https://x.com/" + encodeURIComponent(user);
+          a.target = "_blank"; a.rel = "noopener"; a.textContent = "Xを見る";
+          wrap.appendChild(a);
+        } else if(inp.value.trim()){
+          const s = document.createElement("span");
+          s.className = "x-warn"; s.textContent = "ID形式?";
+          wrap.appendChild(s);
+        }
+      }
+    }
   };
 }
 
-function renderDayHead(day, arr, mode){
+function renderDayHead(day, arr, mode, dayAllCount){
   const info = DAY_INFO[day] || { date:"", wd:"" };
   const goArr = arr.filter(c => isGo(c.id));
   const doneCnt = goArr.filter(c => isDone(c.id)).length;
@@ -919,6 +1049,7 @@ function renderDayHead(day, arr, mode){
   const budget = goArr.reduce((s,c) => s + getPrice(c.id), 0);
   const parts = [];
   if(mode === "list" && arr.length !== goArr.length) parts.push(`${arr.length}件`);
+  if(mode === "list" && typeof dayAllCount === "number" && dayAllCount !== arr.length && ui.q.trim() === "" && !ui.onlyGo && !ui.hideDone && ui.genre === "all") parts.push(`全${dayAllCount}件`);
   parts.push(`予定 ${goArr.length}件`);
   if(goArr.length){
     parts.push(undoneCnt
@@ -933,41 +1064,65 @@ function renderDayHead(day, arr, mode){
     </div>`;
 }
 
+// 予算の入力中でも、その日程の見出し（件数・未巡回・合計）をその場で合わせる
+function refreshDayHead(dayGroup){
+  const day = dayGroup.dataset.day;
+  const head = dayGroup.querySelector(".day-head");
+  if(!day || !head) return;
+  const ids = new Set([...dayGroup.querySelectorAll(".c-item")].map(e => e.dataset.id));
+  const arr = allCircles().filter(c => ids.has(c.id));
+  const dayAll = allCircles().filter(c => dayOf(c) === day);
+  const mode = ui.tab === "go" ? "go" : "list";
+  head.outerHTML = renderDayHead(day, arr, mode, dayAll.length);
+}
+
 function renderDayGroups(el, list, mode){
   const days = ui.day === "全日" ? DAYS.slice() : [ui.day];
+  const all = allCircles();
   let html = "";
   let any = false;
   days.forEach(day => {
     const arr = list.filter(c => dayOf(c) === day);
+    const dayAll = all.filter(c => dayOf(c) === day);
     if(!arr.length && ui.day === "全日") return;
     any = true;
-    html += `<div class="day-group">${renderDayHead(day, arr, mode)}`;
+    html += `<div class="day-group" data-day="${esc(day)}">${renderDayHead(day, arr, mode, dayAll.length)}`;
     if(arr.length){
       html += `<div class="circle-list">${arr.map(renderCircleCard).join("")}</div>`;
     } else {
-      html += `<div class="card"><p class="note" style="margin:0">この日程のサークルはまだ登録されていません。「➕ 追加・管理」から日程を選んで追加できます。</p></div>`;
+      const msg = dayAll.length
+        ? "条件に合うサークルがありません。絞り込み（日程・ジャンル・行く予定・検索など）を解除してみてください。"
+        : "この日程のサークルはまだ登録されていません。「➕ 追加・管理」から日程を選んで追加できます。";
+      html += `<div class="card"><p class="note" style="margin:0">${msg}</p></div>`;
     }
     html += `</div>`;
   });
-  if(!any) html = `<div class="card"><p class="note" style="margin:0">条件に合うサークルがありません。</p></div>`;
+  if(!any){
+    html = `<div class="card"><p class="note" style="margin:0">条件に合うサークルがありません。</p></div>`;
+  }
   el.innerHTML = html;
 }
 
 function renderList(){
-  const q = ui.q.trim().toLowerCase();
+  const qRaw = ui.q.trim();
+  const q = normText(qRaw), qc = q.replace(/\s+/g,"");
   let list = routeSort(allCircles(), ui.start);
+  const total = list.length;
   list = list.filter(c => {
     if(ui.day !== "全日" && dayOf(c) !== ui.day) return false;
     if(ui.genre !== "all" && String(c.genre) !== ui.genre) return false;
     if(ui.onlyGo && !isGo(c.id)) return false;
     if(ui.hideDone && isDone(c.id)) return false;
     if(q){
-      const hay = [c.name, c.pen, c.hall, c.block+c.space, c.block+"-"+c.space, c.pr, getMemo(c.id), getX(c.id)].join(" ").toLowerCase();
-      if(!hay.includes(q)) return false;
+      const hay = normText([c.name, c.pen, c.hall, c.block, c.space, c.block+c.space,
+        c.block+"-"+c.space, c.block+" "+c.space, c.pr, c.genre, "ジャンル"+c.genre,
+        dayOf(c), getMemo(c.id), getX(c.id)].join(" "));
+      if(!(hay.includes(q) || hay.replace(/\s+/g,"").includes(qc))) return false;
     }
     return true;
   });
-  document.getElementById("listCount").textContent = `表示中: ${list.length}件（${ui.day}・${ui.start}スタート順）`;
+  const scope = qRaw ? `検索「${qRaw}」` : `${ui.day}・${ui.start}スタート順`;
+  document.getElementById("listCount").textContent = `表示中: ${list.length}件 / 全${total}件（${scope}）`;
   renderDayGroups(document.getElementById("circleList"), list, "list");
 }
 
@@ -980,6 +1135,7 @@ function renderGo(){
   const shownTotal = gos.reduce((s,c) => s + getPrice(c.id), 0);
   const el = document.getElementById("goList");
   const note = document.getElementById("goSummaryNote");
+  document.getElementById("toggleDoneAllBtn").textContent = ui.day === "全日" ? "巡回済みを全解除（全日程）" : `巡回済みを全解除（${ui.day}）`;
   if(gos.length){
     renderDayGroups(el, gos, "go");
     note.innerHTML = `${esc(ui.day)}の予定 ${gosAll.length}件 · 未巡回 <span style="color:var(--warn);font-weight:800">${undoneCnt}件</span> · 合計 ${yen(total)}${doneCnt ? `（巡回済 ${doneCnt}件）` : ""}${ui.onlyUndone ? `／未巡回のみ表示 ${gos.length}件 ${yen(shownTotal)}` : ""}／${esc(ui.start)}スタート順`;
@@ -992,53 +1148,102 @@ function renderGo(){
   }
 }
 
+function blockButton(hall, blk, arr){
+  const goArr = arr.filter(c => isGo(c.id));
+  const undoneCnt = goArr.filter(c => !isDone(c.id)).length;
+  const allDone = goArr.length > 0 && undoneCnt === 0;
+  const k = hall + "|" + blk;
+  const sel = ui.mapSel === k;
+  const badge = undoneCnt
+    ? `<span class="blk-badge">${undoneCnt}</span>`
+    : (allDone ? `<span class="blk-badge done">✓</span>` : "");
+  const tip = `${k}：登録${arr.length}件・予定${goArr.length}件・未巡回${undoneCnt}件`;
+  return `
+    <button type="button" class="blk-btn ${arr.length?"has-c":""} ${undoneCnt?"has-go":""} ${allDone?"all-done":""} ${sel?"sel":""}" data-hb="${esc(k)}" title="${esc(tip)}" aria-label="${esc(tip)}">
+      ${badge}
+      ${esc(blk)}
+      <span class="blk-cnt">${arr.length}</span>
+    </button>
+  `;
+}
+
 function renderMap(){
   const all = allCircles();
+  const inDay = all.filter(c => ui.day === "全日" || dayOf(c) === ui.day);
   const byHB = {};
-  all.forEach(c => {
+  inDay.forEach(c => {
     const k = c.hall + "|" + c.block;
-    if(!byHB[k]) byHB[k] = [];
-    byHB[k].push(c);
+    (byHB[k] = byHB[k] || []).push(c);
   });
+  const eastHalls = ["東1", "東2"];
 
   const area = document.getElementById("mapArea");
-  area.innerHTML = ["東1", "東2"].map(hall => {
-    const cols = HALL_COLS[hall];
+  area.innerHTML = eastHalls.map(hall => {
+    const base = HALL_COLS[hall].slice();
+    const extra = Object.keys(byHB).filter(k => k.split("|")[0] === hall)
+      .map(k => k.split("|")[1]).filter(b => !base.includes(b));
+    const cols = base.concat(extra).sort((a, b) => {
+      const d = posX({hall, block:a, space:""}) - posX({hall, block:b, space:""});
+      return d || (a < b ? -1 : a > b ? 1 : 0);
+    });
+    const cnt = cols.reduce((s, b) => s + (byHB[hall+"|"+b] || []).length, 0);
+    const goCnt = cols.reduce((s, b) => s + (byHB[hall+"|"+b] || []).filter(c => isGo(c.id)).length, 0);
     return `
       <div class="hall-box">
-        <div class="hall-title"><span>${hall}ホール</span><span class="note" style="margin:0">← 西 / 東 →</span></div>
+        <div class="hall-title"><span>${hall}ホール</span><span class="note" style="margin:0">${cnt}件・予定${goCnt}件 ｜ ← 西 / 東 →</span></div>
         <div class="block-row" style="grid-template-columns:repeat(${cols.length}, minmax(0,1fr))">
-          ${cols.map(blk => {
-            const k = hall + "|" + blk;
-            const arr = byHB[k] || [];
-            const goArr = arr.filter(c => isGo(c.id));
-            const undoneCnt = goArr.filter(c => !isDone(c.id)).length;
-            const allDone = goArr.length > 0 && undoneCnt === 0;
-            const sel = ui.mapSel === k;
-            const badge = undoneCnt
-              ? `<span class="blk-badge">${undoneCnt}</span>`
-              : (allDone ? `<span class="blk-badge done">✓</span>` : "");
-            return `
-              <button type="button" class="blk-btn ${arr.length?"has-c":""} ${undoneCnt?"has-go":""} ${allDone?"all-done":""} ${sel?"sel":""}" data-hb="${esc(k)}" title="${esc(k)}：予定${goArr.length}件・未巡回${undoneCnt}件">
-                ${badge}
-                ${esc(blk)}
-                <span class="blk-cnt">${arr.length}</span>
-              </button>
-            `;
-          }).join("")}
+          ${cols.map(blk => blockButton(hall, blk, byHB[hall+"|"+blk] || [])).join("")}
         </div>
       </div>
     `;
   }).join("");
 
+  // 東1・東2 以外（東3・東7・西・南・「他」など）は別枠でまとめて表示する
+  const otherHalls = [...new Set(Object.keys(byHB).map(k => k.split("|")[0]))]
+    .filter(h => !eastHalls.includes(h))
+    .sort((a, b) => {
+      const ia = HALL_ORDER.indexOf(a), ib = HALL_ORDER.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || (a < b ? -1 : a > b ? 1 : 0);
+    });
+  const otherWrap = document.getElementById("mapOtherWrap");
+  const otherEl = document.getElementById("mapOther");
+  if(otherHalls.length){
+    otherEl.innerHTML = otherHalls.map(hall => {
+      const blocks = Object.keys(byHB).filter(k => k.split("|")[0] === hall).map(k => k.split("|")[1])
+        .sort((a, b) => {
+          const d = posX({hall, block:a, space:""}) - posX({hall, block:b, space:""});
+          return d || (a < b ? -1 : a > b ? 1 : 0);
+        });
+      const cnt = blocks.reduce((s, b) => s + (byHB[hall+"|"+b] || []).length, 0);
+      const goCnt = blocks.reduce((s, b) => s + (byHB[hall+"|"+b] || []).filter(c => isGo(c.id)).length, 0);
+      return `
+        <div class="hall-box">
+          <div class="hall-title"><span>${esc(hall)}</span><span class="note" style="margin:0">${cnt}件・予定${goCnt}件</span></div>
+          <div class="block-row auto">
+            ${blocks.map(blk => blockButton(hall, blk, byHB[hall+"|"+blk] || [])).join("")}
+          </div>
+        </div>
+      `;
+    }).join("");
+    otherWrap.classList.remove("hidden");
+  } else {
+    otherEl.innerHTML = "";
+    otherWrap.classList.add("hidden");
+  }
+
+  document.getElementById("mapScope").textContent = `表示中：${ui.day}・${inDay.length}件`;
+
   const selCard = document.getElementById("mapSelectedCard");
   if(ui.mapSel){
-    const [h, b] = ui.mapSel.split("|");
-    const list = routeSort(all.filter(c => c.hall === h && c.block === b), ui.start);
+    const parts = ui.mapSel.split("|");
+    const h = parts[0], b = parts.slice(1).join("|");
+    const list = routeSort(all.filter(c => c.hall === h && c.block === b && (ui.day === "全日" || dayOf(c) === ui.day)), ui.start);
     const goArr = list.filter(c => isGo(c.id));
     const undoneCnt = goArr.filter(c => !isDone(c.id)).length;
-    document.getElementById("mapSelectedTitle").innerHTML = `${esc(h)} ${esc(b)}ブロック（${list.length}件${goArr.length ? `・未巡回 <span style="color:var(--warn);font-weight:800">${undoneCnt}件</span>` : ""}）`;
-    document.getElementById("mapCircleList").innerHTML = list.length ? list.map(renderCircleCard).join("") : `<p class="note">このブロックに該当サークルはありません。</p>`;
+    document.getElementById("mapSelectedTitle").innerHTML = `${esc(h)} ${esc(b)}${b ? "ブロック" : ""}（${list.length}件${goArr.length ? `・未巡回 <span style="color:var(--warn);font-weight:800">${undoneCnt}件</span>` : ""}）`;
+    document.getElementById("mapCircleList").innerHTML = list.length
+      ? list.map(renderCircleCard).join("")
+      : `<p class="note">${ui.day === "全日" ? "このブロックに該当サークルはありません。" : "この日程ではこのブロックに登録がありません。"}</p>`;
     selCard.classList.remove("hidden");
   } else {
     selCard.classList.add("hidden");
@@ -1046,19 +1251,46 @@ function renderMap(){
 }
 
 function renderAlts(){
-  const addedIds = new Set(getAdded().map(a => a.id));
+  const have = addedSet();
   const el = document.getElementById("altList");
   el.innerHTML = DATA.alternates.map(c => {
-    const already = addedIds.has(c.id);
+    const already = have.has(c.id);
     return `
       <div class="c-item">
         <div class="c-top">
           <div>
-            <span class="c-loc">${esc(dayOf(c))} ${esc(c.hall)} ${esc(c.block)}-${esc(c.space)}</span>
+            <span class="c-loc">${esc(locText(c))}</span>
             <div class="c-name">${esc(c.name)}</div>
             ${c.pen ? `<div class="c-pen">${esc(c.pen)}</div>` : ""}
           </div>
           <button type="button" class="btn ${already?"ghost":""}" data-add-alt="${esc(c.id)}" ${already?"disabled":""}>${already?"追加済み":"追加"}</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderAddedList(){
+  const added = getAdded();
+  document.getElementById("addedCount").textContent = added.length ? `（${added.length}件）` : "";
+  const el = document.getElementById("addedList");
+  if(!added.length){
+    el.innerHTML = `<p class="note" style="margin:0">まだ追加したサークルはありません。ここに追加分が並び、いつでも削除できます。</p>`;
+    return;
+  }
+  el.innerHTML = added.map(c => {
+    const delLabel = pendingDel === c.id ? "本当に削除" : "削除";
+    return `
+      <div class="c-item" data-id="${esc(c.id)}">
+        <div class="c-top">
+          <div>
+            <span class="c-loc">${esc(locText(c))}</span>
+            <div class="c-name">${esc(c.name)}</div>
+            ${c.pen ? `<div class="c-pen">${esc(c.pen)}</div>` : ""}
+          </div>
+          <div class="c-actions">
+            <button type="button" class="btn-del${pendingDel === c.id ? " armed" : ""}" data-act="del">${delLabel}</button>
+          </div>
         </div>
       </div>
     `;
@@ -1070,7 +1302,7 @@ function renderAll(){
   if(ui.tab === "list") renderList();
   else if(ui.tab === "go") renderGo();
   else if(ui.tab === "map") renderMap();
-  else if(ui.tab === "tools") renderAlts();
+  else if(ui.tab === "tools"){ renderAlts(); renderAddedList(); }
 }
 
 // Tab switching
@@ -1078,6 +1310,7 @@ document.getElementById("mainTabs").onclick = e => {
   const b = e.target.closest("button[data-tab]");
   if(!b) return;
   ui.tab = b.dataset.tab;
+  pendingDel = null;
   document.querySelectorAll("#mainTabs button").forEach(x => x.classList.toggle("on", x === b));
   ["list","go","map","tools"].forEach(t => document.getElementById("tab-"+t).classList.toggle("hidden", t !== ui.tab));
   renderAll();
@@ -1089,7 +1322,7 @@ function setDay(day){
   document.querySelectorAll("button[data-day]").forEach(b => b.classList.toggle("on", b.dataset.day === day));
   renderAll();
 }
-document.querySelectorAll("#daySeg, #daySegGo").forEach(el => {
+document.querySelectorAll("#daySeg, #daySegGo, #daySegMap").forEach(el => {
   el.onclick = e => {
     const b = e.target.closest("button[data-day]");
     if(!b) return;
@@ -1137,11 +1370,15 @@ document.getElementById("mapArea").onclick = e => {
   ui.mapSel = b.dataset.hb;
   renderMap();
 };
+document.getElementById("mapOther").onclick = e => {
+  const b = e.target.closest("button[data-hb]");
+  if(!b) return;
+  ui.mapSel = b.dataset.hb;
+  renderMap();
+};
 
 // Bind card lists
-bindCardEvents(document.getElementById("circleList"));
-bindCardEvents(document.getElementById("goList"));
-bindCardEvents(document.getElementById("mapCircleList"));
+["circleList","goList","mapCircleList","addedList"].forEach(id => bindCardEvents(document.getElementById(id)));
 
 // Route text generator
 document.getElementById("genRouteBtn").onclick = () => {
@@ -1150,7 +1387,7 @@ document.getElementById("genRouteBtn").onclick = () => {
   const line = (c, n) => {
     const p = getPrice(c.id);
     const d = isDone(c.id) ? "[済] " : "";
-    return `${n}. ${d}${c.hall} ${c.block}-${c.space} ${c.name}${p ? " ("+yen(p)+")" : ""}`;
+    return `${n}. ${d}${c.hall} ${c.block}${c.space ? "-" + c.space : ""} ${c.name}${p ? " ("+yen(p)+")" : ""}`;
   };
   let text;
   if(!gos.length){
@@ -1192,43 +1429,45 @@ document.getElementById("genRouteBtn").onclick = () => {
 };
 
 document.getElementById("toggleDoneAllBtn").onclick = () => {
-  allCircles().forEach(c => lsSet("done_"+c.id, ""));
+  const targets = ui.day === "全日" ? allCircles() : allCircles().filter(c => dayOf(c) === ui.day);
+  targets.forEach(c => lsSet("done_"+c.id, ""));
   renderAll();
 };
 
 // Manual add
 document.getElementById("addCircleBtn").onclick = () => {
+  const msgEl = document.getElementById("addMsg");
   const day = document.getElementById("addDay").value;
   const hall = document.getElementById("addHall").value;
   const spRaw = document.getElementById("addSpace").value.trim();
   const name = document.getElementById("addName").value.trim();
   const pen = document.getElementById("addPen").value.trim();
-  const price = document.getElementById("addPrice").value.trim();
+  const price = cleanPrice(document.getElementById("addPrice").value);
   const x = document.getElementById("addX").value.trim();
-  if(!name){ document.getElementById("addMsg").textContent = "サークル名を入れてください。"; return; }
-  const m = /^([^\d\s-]+)[\s-]*(.*)$/.exec(spRaw);
-  const block = m ? m[1] : "他";
-  const space = m ? (m[2] || "") : spRaw;
-  const id = "custom-" + Date.now();
+  const fail = m => { msgEl.className = "note err"; msgEl.textContent = m; };
+  if(!name){ fail("サークル名を入れてください。"); document.getElementById("addName").focus(); return; }
+  const parsed = parseSpace(spRaw);
+  const dup = allCircles().some(c => c.hall === hall && c.block === parsed.block && c.space === parsed.space && normText(c.name) === normText(name));
+  if(dup){ fail(`同じサークルがすでにあります（${hall} ${parsed.block}${parsed.space ? "-" + parsed.space : ""} ${name}）。`); return; }
+  const id = "custom-" + Date.now() + "-" + Math.random().toString(36).slice(2,6);
   const added = getAdded();
-  added.push({ id, genre:"追加", day, name, pen, hall, block, space, pr:"" });
+  added.push({ id, genre:"追加", day, name, pen, hall, block:parsed.block, space:parsed.space, pr:"" });
   saveAdded(added);
   lsSet("go_"+id, "1");
   if(price) lsSet("price_"+id, price);
   if(x) lsSet("x_"+id, x);
-  document.getElementById("addSpace").value = "";
-  document.getElementById("addName").value = "";
-  document.getElementById("addPen").value = "";
-  document.getElementById("addPrice").value = "";
-  document.getElementById("addX").value = "";
-  let msg = `「${name}」を${day}の行く予定に追加しました！`;
+  ["addSpace","addName","addPen","addPrice","addX"].forEach(k => document.getElementById(k).value = "");
+  pendingDel = null;
+  let msg = `「${name}」を${day}（${hall} ${parsed.block}${parsed.space ? "-" + parsed.space : ""}）の行く予定に追加しました！`;
+  if(!spRaw) msg += " スペースは空のままです（あとで追加・管理から削除できます）。";
   if(ui.day !== "全日" && ui.day !== day){
     setDay(day);
     msg += `（${day}表示に切り替えました）`;
   } else {
     renderAll();
   }
-  document.getElementById("addMsg").textContent = msg;
+  msgEl.className = "note ok";
+  msgEl.textContent = msg;
 };
 
 // Alternates add
@@ -1239,16 +1478,17 @@ document.getElementById("altList").onclick = e => {
   if(!c) return;
   const added = getAdded();
   if(!added.some(x => x.id === c.id)){
-    added.push(c);
+    added.push({ id:c.id, day:c.day || "2日目", name:c.name, pen:c.pen || "", hall:c.hall, block:c.block, space:c.space, genre:c.genre || "追加", pr:c.pr || "" });
     saveAdded(added);
   }
   lsSet("go_"+c.id, "1");
+  pendingDel = null;
   renderAll();
 };
 
 // Backup & Export
 document.getElementById("dlJsonBtn").onclick = e => {
-  const dump = { added: getAdded(), items: {} };
+  const dump = { meta:{ app:"c109-aikatsu", version:2, exportedAt:new Date().toISOString() }, added: getAdded(), items: {} };
   allCircles().forEach(c => {
     const o = {};
     if(isGo(c.id)) o.go = true;
@@ -1256,8 +1496,9 @@ document.getElementById("dlJsonBtn").onclick = e => {
     const p = lsGet("price_"+c.id); if(p) o.price = p;
     const x = getX(c.id); if(x) o.x = x;
     const m = getMemo(c.id); if(m) o.memo = m;
-    o.day = dayOf(c);
-    if(Object.keys(o).length) dump.items[c.id] = o;
+    const ownDay = c.day || "2日目";
+    if(dayOf(c) !== ownDay) o.day = dayOf(c);
+    dump.items[c.id] = o;
   });
   const blob = new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" });
   e.currentTarget.href = URL.createObjectURL(blob);
@@ -1266,12 +1507,13 @@ document.getElementById("dlJsonBtn").onclick = e => {
 
 document.getElementById("dlCsvBtn").onclick = e => {
   const rows = [["行く予定","巡回済","日程","ホール","ブロック","スペース","ジャンル","サークル名","ペンネーム","予算","X","メモ"]];
+  const safe = v => { const s = String(v == null ? "" : v); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; };
   routeSort(allCircles(), ui.start).forEach(c => {
     rows.push([
       isGo(c.id)?"1":"0", isDone(c.id)?"1":"0", dayOf(c),
       c.hall, c.block, c.space, c.genre||"", c.name, c.pen||"",
       lsGet("price_"+c.id,""), getX(c.id), getMemo(c.id)
-    ]);
+    ].map(safe));
   });
   const csv = "\uFEFF" + rows.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(",")).join("\r\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
@@ -1282,28 +1524,35 @@ document.getElementById("dlCsvBtn").onclick = e => {
 document.getElementById("importFile").onchange = e => {
   const f = e.target.files[0];
   if(!f) return;
+  const msgEl = document.getElementById("backupMsg");
   const r = new FileReader();
   r.onload = () => {
     try{
       const d = JSON.parse(r.result);
-      if(Array.isArray(d.added)) saveAdded(d.added);
+      if(!d || typeof d !== "object" || Array.isArray(d)) throw new Error("bad");
+      const added = Array.isArray(d.added) ? d.added.filter(a => a && typeof a.id === "string" && typeof a.name === "string") : [];
+      // 復元は「置き換え」：いまの保存内容を消してから、バックアップの内容だけを書き戻す
+      Object.keys(localStorage).forEach(k => { if(k.startsWith(PFX)) localStorage.removeItem(k); });
+      saveAdded(added);
       if(d.items && typeof d.items === "object"){
         Object.entries(d.items).forEach(([id, o]) => {
+          if(typeof id !== "string" || !o || typeof o !== "object") return;
           lsSet("go_"+id, o.go ? "1" : "");
           lsSet("done_"+id, o.done ? "1" : "");
           lsSet("day_"+id, DAYS.includes(o.day) ? o.day : "");
-          lsSet("price_"+id, o.price || "");
-          lsSet("x_"+id, o.x || "");
-          lsSet("memo_"+id, o.memo || "");
+          lsSet("price_"+id, cleanPrice(o.price));
+          lsSet("x_"+id, typeof o.x === "string" ? o.x : "");
+          lsSet("memo_"+id, typeof o.memo === "string" ? o.memo : "");
         });
       }
-      document.getElementById("backupMsg").textContent = "バックアップを読み込みました！";
+      pendingDel = null;
+      msgEl.textContent = "バックアップを復元しました。";
       renderAll();
     }catch(err){
-      document.getElementById("backupMsg").textContent = "読み込みに失敗しました（JSON形式を確認してください）。";
+      msgEl.textContent = "読み込みに失敗しました（JSON形式を確認してください）。";
     }
   };
-  r.readAsText(f);
+  try{ r.readAsText(f); }catch(err){ msgEl.textContent = "読み込みに失敗しました。"; }
 };
 
 // Reset inline confirmation
@@ -1313,12 +1562,14 @@ document.getElementById("doResetBtn").onclick = () => {
   try{
     Object.keys(localStorage).forEach(k => { if(k.startsWith(PFX)) localStorage.removeItem(k); });
   }catch(e){}
+  pendingDel = null;
   document.getElementById("resetConfirmBox").classList.remove("show");
   document.getElementById("backupMsg").textContent = "すべてリセットしました。";
   renderAll();
 };
 
 renderAll();
+
 </script>
 </body>
 </html>
