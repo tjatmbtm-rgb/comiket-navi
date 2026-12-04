@@ -21,6 +21,8 @@
   --sub-soft: #eef2ff;
   --ok: #12945a;
   --ok-soft: #e6f9f0;
+  --warn: #e67700;
+  --warn-soft: #fff4e3;
   --warn-bg: #fff8e6;
   --warn-ink: #8a5300;
   --shadow: 0 2px 10px rgba(30, 27, 46, 0.06);
@@ -40,6 +42,8 @@
     --sub-soft: #1f2544;
     --ok: #38d98a;
     --ok-soft: #133124;
+    --warn: #ffa94d;
+    --warn-soft: #3a2810;
     --warn-bg: #2e2412;
     --warn-ink: #ffd080;
     --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
@@ -89,30 +93,50 @@ header.hero .sub {
 }
 .stats-bar {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
   margin-bottom: 12px;
 }
 .stat-box {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 12px;
-  padding: 10px 10px;
+  padding: 9px 4px;
   text-align: center;
   box-shadow: var(--shadow);
+  min-width: 0;
 }
 .stat-box .val {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
   color: var(--accent);
   line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .stat-box.ok .val { color: var(--ok); }
 .stat-box.sub .val { color: var(--sub); }
+.stat-box.warn {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+  box-shadow: 0 0 0 1px var(--warn);
+}
+.stat-box.warn .val { color: var(--warn); }
+.stat-box.all-clear { border-color: var(--ok); }
+.stat-box.all-clear .val { color: var(--ok); }
 .stat-box .lbl {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--muted);
   margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 430px) {
+  .stat-box { padding: 8px 3px; }
+  .stat-box .val { font-size: 14px; }
+  .stat-box .lbl { font-size: 10px; }
 }
 .tabs {
   display: grid;
@@ -271,6 +295,23 @@ input:focus {
   border-left-color: var(--muted);
 }
 .day-head.empty .day-meta { color: var(--muted); }
+.day-head .undone-badge {
+  display: inline-block;
+  background: var(--warn);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 17px;
+  vertical-align: 1px;
+}
+.day-head .undone-badge.clear {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border: 1px solid var(--ok);
+  line-height: 15px;
+}
 .c-item {
   background: var(--card);
   border: 1px solid var(--line);
@@ -462,6 +503,11 @@ input:focus {
   border-color: var(--accent);
   color: var(--accent-dark);
 }
+.blk-btn.all-done {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+  color: var(--ok);
+}
 .blk-btn.sel {
   outline: 2px solid var(--ink);
 }
@@ -479,6 +525,7 @@ input:focus {
   border-radius: 999px;
   padding: 0 4px;
 }
+.blk-badge.done { background: var(--ok); }
 .blk-cnt {
   display: block;
   font-size: 9px;
@@ -535,6 +582,7 @@ textarea.route-out {
 
   <div class="stats-bar">
     <div class="stat-box"><div class="val" id="stGo">0件</div><div class="lbl">行く予定</div></div>
+    <div class="stat-box" id="stUndoneBox"><div class="val" id="stUndone">0件</div><div class="lbl" id="stUndoneLbl">未巡回</div></div>
     <div class="stat-box ok"><div class="val" id="stDone">0 / 0</div><div class="lbl">巡回済み</div></div>
     <div class="stat-box sub"><div class="val" id="stYen">¥0</div><div class="lbl" id="stRem">予算合計</div></div>
   </div>
@@ -587,6 +635,7 @@ textarea.route-out {
           <button type="button" data-day="2日目">2日目</button>
           <button type="button" data-day="3日目">3日目</button>
         </div>
+        <button type="button" class="chip" id="onlyUndoneChip">⏳ 未巡回のみ</button>
       </div>
       <p class="note" id="goSummaryNote">「行く予定」にチェックしたサークルが巡回順で並びます。</p>
       <div class="btn-row">
@@ -605,7 +654,7 @@ textarea.route-out {
   <section id="tab-map" class="hidden">
     <div class="card">
       <h2>🗺️ 東1・東2 ブロック配置マップ</h2>
-      <p class="note">上が北（壁側）、下が南（入口側）。ピンクのブロックに「行く予定」があります。タップすると下にそのブロックのサークルが出ます。</p>
+      <p class="note">上が北（壁側）、下が南（入口側）。<b style="color:var(--accent-dark)">ピンクの数字</b>はそのブロックの<b>未巡回の件数</b>、<b style="color:var(--ok)">緑の✓</b>は予定がすべて巡回済み。タップすると下にそのブロックのサークルが出ます。</p>
       <div class="map-grid-wrap" id="mapArea"></div>
       <div class="warn-box">⚠️ ブロック単位の目安配置です。正確な島内の位置はWebカタログ会場図でご確認ください。</div>
     </div>
@@ -773,12 +822,13 @@ function normX(x){
   return s;
 }
 
-let ui = { tab:"list", start:"東1", day:"全日", genre:"all", onlyGo:false, hideDone:false, q:"", mapSel:null };
+let ui = { tab:"list", start:"東1", day:"全日", genre:"all", onlyGo:false, onlyUndone:false, hideDone:false, q:"", mapSel:null };
 
 function updateStats(){
   const all = allCircles();
   const gos = all.filter(c => isGo(c.id));
   const dones = gos.filter(c => isDone(c.id));
+  const undone = gos.length - dones.length;
   let totalYen = 0, remYen = 0;
   gos.forEach(c => {
     const p = getPrice(c.id);
@@ -787,8 +837,14 @@ function updateStats(){
   });
   document.getElementById("stGo").textContent = gos.length + "件";
   document.getElementById("stDone").textContent = dones.length + " / " + gos.length;
-  document.getElementById("stYen").textContent = yen(totalYen);
-  document.getElementById("stRem").textContent = dones.length > 0 ? ("残り " + yen(remYen)) : "予算合計";
+  document.getElementById("stYen").textContent = dones.length ? yen(remYen) : yen(totalYen);
+  document.getElementById("stRem").textContent = dones.length ? "残り予算" : "予算合計";
+
+  const uBox = document.getElementById("stUndoneBox");
+  document.getElementById("stUndone").textContent = undone + "件";
+  uBox.classList.toggle("warn", undone > 0);
+  uBox.classList.toggle("all-clear", undone === 0 && gos.length > 0);
+  document.getElementById("stUndoneLbl").textContent = undone === 0 && gos.length > 0 ? "未巡回 完了！" : "未巡回";
 }
 
 function renderCircleCard(c){
@@ -861,11 +917,17 @@ function renderDayHead(day, arr, mode){
   const info = DAY_INFO[day] || { date:"", wd:"" };
   const goArr = arr.filter(c => isGo(c.id));
   const doneCnt = goArr.filter(c => isDone(c.id)).length;
+  const undoneCnt = goArr.length - doneCnt;
   const budget = goArr.reduce((s,c) => s + getPrice(c.id), 0);
   const parts = [];
   if(mode === "list" && arr.length !== goArr.length) parts.push(`${arr.length}件`);
   parts.push(`予定 ${goArr.length}件`);
-  parts.push(yen(budget));
+  if(goArr.length){
+    parts.push(undoneCnt
+      ? `<span class="undone-badge">未巡回 ${undoneCnt}件</span>`
+      : `<span class="undone-badge clear">✓ 未巡回 0件</span>`);
+  }
+  parts.push(`合計 ${yen(budget)}`);
   if(doneCnt) parts.push(`巡回済 ${doneCnt}/${goArr.length}`);
   return `<div class="day-head${arr.length ? "" : " empty"}">
       <span class="day-title">📅 ${esc(day)}（${info.date} ${info.wd}）</span>
@@ -912,16 +974,23 @@ function renderList(){
 }
 
 function renderGo(){
-  const gos = routeSort(allCircles().filter(c => isGo(c.id) && (ui.day === "全日" || dayOf(c) === ui.day)), ui.start);
-  const total = gos.reduce((s,c) => s + getPrice(c.id), 0);
-  const doneCnt = gos.filter(c => isDone(c.id)).length;
+  const gosAll = routeSort(allCircles().filter(c => isGo(c.id) && (ui.day === "全日" || dayOf(c) === ui.day)), ui.start);
+  const doneCnt = gosAll.filter(c => isDone(c.id)).length;
+  const undoneCnt = gosAll.length - doneCnt;
+  const gos = ui.onlyUndone ? gosAll.filter(c => !isDone(c.id)) : gosAll;
+  const total = gosAll.reduce((s,c) => s + getPrice(c.id), 0);
+  const shownTotal = gos.reduce((s,c) => s + getPrice(c.id), 0);
   const el = document.getElementById("goList");
+  const note = document.getElementById("goSummaryNote");
   if(gos.length){
     renderDayGroups(el, gos, "go");
-    document.getElementById("goSummaryNote").textContent = `${ui.day}の予定 ${gos.length}件 · 合計 ${yen(total)}${doneCnt ? `（巡回済 ${doneCnt}件）` : ""}／${ui.start}スタート順`;
+    note.innerHTML = `${esc(ui.day)}の予定 ${gosAll.length}件 · 未巡回 <span style="color:var(--warn);font-weight:800">${undoneCnt}件</span> · 合計 ${yen(total)}${doneCnt ? `（巡回済 ${doneCnt}件）` : ""}${ui.onlyUndone ? `／未巡回のみ表示 ${gos.length}件 ${yen(shownTotal)}` : ""}／${esc(ui.start)}スタート順`;
+  } else if(gosAll.length){
+    el.innerHTML = `<div class="card"><p class="note" style="margin:0">🎉 この日程の予定はすべて巡回済みです！「⏳ 未巡回のみ」を解除すると巡回済みも見られます。</p></div>`;
+    note.innerHTML = `${esc(ui.day)}の予定 ${gosAll.length}件 · 未巡回 <span style="color:var(--ok);font-weight:800">0件</span> · 合計 ${yen(total)}／${esc(ui.start)}スタート順`;
   } else {
     el.innerHTML = `<div class="card"><p class="note" style="margin:0">${ui.day === "全日" ? "まだ「行く予定」がありません。" : ui.day + "の「行く予定」はまだありません。"}リストから「＋ 行く」を押してみてください。</p></div>`;
-    document.getElementById("goSummaryNote").textContent = "「行く予定」にチェックしたサークルが巡回順で並びます。";
+    note.textContent = "「行く予定」にチェックしたサークルが巡回順で並びます。";
   }
 }
 
@@ -944,11 +1013,16 @@ function renderMap(){
           ${cols.map(blk => {
             const k = hall + "|" + blk;
             const arr = byHB[k] || [];
-            const goCnt = arr.filter(c => isGo(c.id)).length;
+            const goArr = arr.filter(c => isGo(c.id));
+            const undoneCnt = goArr.filter(c => !isDone(c.id)).length;
+            const allDone = goArr.length > 0 && undoneCnt === 0;
             const sel = ui.mapSel === k;
+            const badge = undoneCnt
+              ? `<span class="blk-badge">${undoneCnt}</span>`
+              : (allDone ? `<span class="blk-badge done">✓</span>` : "");
             return `
-              <button type="button" class="blk-btn ${arr.length?"has-c":""} ${goCnt?"has-go":""} ${sel?"sel":""}" data-hb="${esc(k)}">
-                ${goCnt ? `<span class="blk-badge">${goCnt}</span>` : ""}
+              <button type="button" class="blk-btn ${arr.length?"has-c":""} ${undoneCnt?"has-go":""} ${allDone?"all-done":""} ${sel?"sel":""}" data-hb="${esc(k)}" title="${esc(k)}：予定${goArr.length}件・未巡回${undoneCnt}件">
+                ${badge}
                 ${esc(blk)}
                 <span class="blk-cnt">${arr.length}</span>
               </button>
@@ -963,7 +1037,9 @@ function renderMap(){
   if(ui.mapSel){
     const [h, b] = ui.mapSel.split("|");
     const list = routeSort(all.filter(c => c.hall === h && c.block === b), ui.start);
-    document.getElementById("mapSelectedTitle").textContent = `${h} ${b}ブロック（${list.length}件）`;
+    const goArr = list.filter(c => isGo(c.id));
+    const undoneCnt = goArr.filter(c => !isDone(c.id)).length;
+    document.getElementById("mapSelectedTitle").innerHTML = `${esc(h)} ${esc(b)}ブロック（${list.length}件${goArr.length ? `・未巡回 <span style="color:var(--warn);font-weight:800">${undoneCnt}件</span>` : ""}）`;
     document.getElementById("mapCircleList").innerHTML = list.length ? list.map(renderCircleCard).join("") : `<p class="note">このブロックに該当サークルはありません。</p>`;
     selCard.classList.remove("hidden");
   } else {
@@ -1044,6 +1120,11 @@ document.getElementById("onlyGoChip").onclick = e => {
 document.getElementById("hideDoneChip").onclick = e => {
   ui.hideDone = !ui.hideDone;
   e.currentTarget.classList.toggle("on", ui.hideDone);
+  renderAll();
+};
+document.getElementById("onlyUndoneChip").onclick = e => {
+  ui.onlyUndone = !ui.onlyUndone;
+  e.currentTarget.classList.toggle("on", ui.onlyUndone);
   renderAll();
 };
 document.getElementById("searchInput").oninput = e => {
