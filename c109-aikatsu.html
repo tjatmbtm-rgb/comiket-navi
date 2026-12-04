@@ -814,7 +814,7 @@ const PFX = "c109_navi_aikatsu_";
 function lsGet(k, def=""){ try{ const v = localStorage.getItem(PFX+k); return v===null ? def : v; }catch(e){ return def; } }
 function lsSet(k, v){ try{ if(v==="" || v===null || v===false) localStorage.removeItem(PFX+k); else localStorage.setItem(PFX+k, String(v)); }catch(e){} }
 
-function getAdded(){ try{ return JSON.parse(lsGet("added", "[]")); }catch(e){ return []; } }
+function getAdded(){ try{ const a = JSON.parse(lsGet("added", "[]")); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
 function saveAdded(arr){ try{ if(!arr || !arr.length) localStorage.removeItem(PFX+"added"); else localStorage.setItem(PFX+"added", JSON.stringify(arr)); }catch(e){} }
 
 function isGo(id){ return lsGet("go_"+id) === "1"; }
@@ -1530,7 +1530,19 @@ document.getElementById("importFile").onchange = e => {
     try{
       const d = JSON.parse(r.result);
       if(!d || typeof d !== "object" || Array.isArray(d)) throw new Error("bad");
-      const added = Array.isArray(d.added) ? d.added.filter(a => a && typeof a.id === "string" && typeof a.name === "string") : [];
+      const added = (Array.isArray(d.added) ? d.added : [])
+        .filter(a => a && typeof a.id === "string" && typeof a.name === "string")
+        .map(a => ({
+          id: a.id,
+          day: DAYS.includes(a.day) ? a.day : (a.day === "1日目" || a.day === "3日目" ? a.day : "2日目"),
+          name: String(a.name || ""),
+          pen: String(a.pen || ""),
+          hall: String(a.hall || ""),
+          block: String(a.block || ""),
+          space: String(a.space || ""),
+          genre: String(a.genre || "追加"),
+          pr: String(a.pr || "")
+        }));
       // 復元は「置き換え」：いまの保存内容を消してから、バックアップの内容だけを書き戻す
       Object.keys(localStorage).forEach(k => { if(k.startsWith(PFX)) localStorage.removeItem(k); });
       saveAdded(added);
