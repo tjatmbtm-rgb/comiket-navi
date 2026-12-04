@@ -93,7 +93,7 @@ header.hero .sub {
 }
 .stats-bar {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   margin-bottom: 12px;
 }
@@ -583,7 +583,6 @@ textarea.route-out {
   <div class="stats-bar">
     <div class="stat-box"><div class="val" id="stGo">0件</div><div class="lbl">行く予定</div></div>
     <div class="stat-box" id="stUndoneBox"><div class="val" id="stUndone">0件</div><div class="lbl" id="stUndoneLbl">未巡回</div></div>
-    <div class="stat-box ok"><div class="val" id="stDone">0 / 0</div><div class="lbl">巡回済み</div></div>
     <div class="stat-box sub"><div class="val" id="stYen">¥0</div><div class="lbl" id="stRem">予算合計</div></div>
   </div>
 
@@ -836,7 +835,6 @@ function updateStats(){
     if(!isDone(c.id)) remYen += p;
   });
   document.getElementById("stGo").textContent = gos.length + "件";
-  document.getElementById("stDone").textContent = dones.length + " / " + gos.length;
   document.getElementById("stYen").textContent = dones.length ? yen(remYen) : yen(totalYen);
   document.getElementById("stRem").textContent = dones.length ? "残り予算" : "予算合計";
 
