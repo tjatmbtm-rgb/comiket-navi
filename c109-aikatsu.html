@@ -1142,8 +1142,14 @@ document.getElementById("addCircleBtn").onclick = () => {
   document.getElementById("addPen").value = "";
   document.getElementById("addPrice").value = "";
   document.getElementById("addX").value = "";
-  document.getElementById("addMsg").textContent = `「${name}」を${day}の行く予定に追加しました！` + (ui.day !== "全日" && ui.day !== day ? ` 一覧は「${ui.day}」で絞り込み中です。` : "");
-  renderAll();
+  let msg = `「${name}」を${day}の行く予定に追加しました！`;
+  if(ui.day !== "全日" && ui.day !== day){
+    setDay(day);
+    msg += `（${day}表示に切り替えました）`;
+  } else {
+    renderAll();
+  }
+  document.getElementById("addMsg").textContent = msg;
 };
 
 // Alternates add
