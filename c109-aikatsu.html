@@ -186,6 +186,11 @@ header.hero .sub {
   color: var(--muted);
   margin: 0 0 8px;
 }
+/* 長いURL・英数字の連続や貼り付けた検索語でも横スクロールしないよう、折り返しを許可する */
+.note, .c-name, .c-pen, .c-pr, .c-loc, .day-title, .day-meta, .hall-title, #mapSelectedTitle {
+  overflow-wrap: anywhere;
+}
+.c-top > div { min-width: 0; }
 .warn-box {
   background: var(--warn-bg);
   color: var(--warn-ink);
@@ -757,7 +762,7 @@ textarea.route-out {
       <div>
         <div class="card">
           <h2>💾 保存・バックアップ</h2>
-          <p class="note">チェック・巡回済み・予算・X・メモは自動で保存されます。</p>
+          <p class="note">チェック・巡回済み・予算・X・メモは自動で保存されます。JSONを読み込むと、いまの内容はバックアップの内容に置き換わります。</p>
           <div class="btn-row">
             <a class="btn" id="dlJsonBtn" href="#" download="c109-aikatsu-backup.json">JSONバックアップ</a>
             <a class="btn ghost" id="dlCsvBtn" href="#" download="c109-aikatsu-list.csv">CSVで保存</a>
@@ -1124,7 +1129,7 @@ function renderList(){
     }
     return true;
   });
-  const scope = qRaw ? `検索「${qRaw}」` : `${ui.day}・${ui.start}スタート順`;
+  const scope = qRaw ? `検索「${qRaw.length > 40 ? qRaw.slice(0, 40) + "…" : qRaw}」` : `${ui.day}・${ui.start}スタート順`;
   document.getElementById("listCount").textContent = `表示中: ${list.length}件 / 全${total}件（${scope}）`;
   renderDayGroups(document.getElementById("circleList"), list, "list");
 }
@@ -1536,6 +1541,12 @@ document.getElementById("importFile").onchange = e => {
     try{
       const d = JSON.parse(r.result);
       if(!d || typeof d !== "object" || Array.isArray(d)) throw new Error("bad");
+      // 別の作品ページのバックアップを取り込むと、このページの入力がすべて消えてしまうため先に弾く
+      const appTag = (typeof CFG !== "undefined" && CFG.work) ? "c109-" + CFG.work : "c109-aikatsu";
+      if(d.meta && typeof d.meta.app === "string" && d.meta.app !== appTag){
+        msgEl.textContent = "このバックアップは別のページ（" + d.meta.app + "）のものです。このページのバックアップを選んでください。";
+        return;
+      }
       const added = (Array.isArray(d.added) ? d.added : [])
         .filter(a => a && typeof a.id === "string" && typeof a.name === "string")
         .map(a => ({
