@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>C109 原神巡回ツール（1日目・12/29）｜コミケ巡回ナビ</title>
+<meta name="description" content="C109 1日目（12/29）。全160サークル（東7・東2・東3・西1・西2）。全日／1日目／2日目／3日目の絞り込み、東7／西2スタート切替、行く予定・巡回済み・予算計算・ブロック配置マップ。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="C109 原神巡回ツール（1日目・12/29）｜コミケ巡回ナビ">
+<meta property="og:description" content="C109 1日目（12/29）。全160サークル（東7・東2・東3・西1・西2）。全日／1日目／2日目／3日目の絞り込み、東7／西2スタート切替、行く予定・巡回済み・予算計算・ブロック配置マップ。">
+<style>
+:root {
+  --bg: #f1f6fd;
+  --card: #ffffff;
+  --ink: #0f1c36;
+  --muted: #55647f;
+  --line: #d3e2f5;
+  --accent: #3a56c4;
+  --accent-soft: #e8eefc;
+  --accent-dark: #22368c;
+  --accent-text: #2c419e;
+  --accent-fill: #2c419e;
+  --on-accent: #ffffff;
+  --sub: #7a5a12;
+  --sub-soft: #faf3dd;
+  --ok: #0e7d4c;
+  --ok-soft: #e6f9f0;
+  --warn: #b35c00;
+  --warn-soft: #fff4e3;
+  --warn-bg: #fff8e6;
+  --warn-ink: #8a5300;
+  --shadow: 0 2px 10px rgba(15, 28, 54, 0.08);
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a1224;
+    --card: #121c33;
+    --ink: #e9f1ff;
+    --muted: #a3b4cf;
+    --line: #24324f;
+    --accent: #7ba6ff;
+    --accent-soft: #17284a;
+    --accent-dark: #c3d8ff;
+    --accent-text: #9cbcff;
+    --accent-fill: #7ba6ff;
+    --on-accent: #05101f;
+    --sub: #e6c87e;
+    --sub-soft: #2b2513;
+    --ok: #4ee49a;
+    --ok-soft: #12311f;
+    --warn: #ffb35c;
+    --warn-soft: #3a2810;
+    --warn-bg: #2e2412;
+    --warn-ink: #ffd080;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+    --radius: 14px;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 14px;
+}
+header.hero {
+  background:
+    linear-gradient(180deg, rgba(8, 18, 38, 0.26), rgba(8, 18, 38, 0.26)),
+    linear-gradient(135deg, #16265a 0%, #2f56b0 58%, #5c8ed6 100%);
+  color: #fff;
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+header.hero h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+header.hero .sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  opacity: 1;
+}
+.badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.22);
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+  margin-right: 4px;
+}
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.stat-box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 4px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.stat-box .val {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--accent-text);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stat-box.ok .val { color: var(--ok); }
+.stat-box.sub .val { color: var(--sub); }
+.stat-box.warn {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+  box-shadow: 0 0 0 1px var(--warn);
+}
+.stat-box.warn .val { color: var(--warn); }
+.stat-box.all-clear { border-color: var(--ok); }
+.stat-box.all-clear .val { color: var(--ok); }
+.stat-box .lbl {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 430px) {
+  .stat-box { padding: 8px 3px; }
+  .stat-box .val { font-size: 14px; }
+  .stat-box .lbl { font-size: 10px; }
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 5px;
+  margin-bottom: 12px;
+  position: sticky;
+  top: 8px;
+  z-index: 20;
+  box-shadow: var(--shadow);
+}
+.tabs button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 9px 4px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.tabs button.on {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.card h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.note {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+/* 長いURL・英数字の連続や貼り付けた検索語でも横スクロールしないよう、折り返しを許可する */
+.note, .c-name, .c-pen, .c-pr, .c-loc, .day-title, .day-meta, .hall-title, #mapSelectedTitle {
+  overflow-wrap: anywhere;
+}
+.c-top > div { min-width: 0; }
+.warn-box {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  margin: 8px 0;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.seg {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 3px;
+}
+.seg button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.seg button.on {
+  background: var(--ink);
+  color: var(--bg);
+}
+.chip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.chip.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+input[type="text"], input[type="search"], input[type="number"] {
+  width: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 14px;
+  outline: none;
+}
+input:focus {
+  border-color: var(--accent);
+}
+.search-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.circle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.day-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.day-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.day-head .day-title { letter-spacing: 0.01em; }
+.day-head .day-meta {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  opacity: 1;
+}
+.day-head.empty {
+  background: var(--bg);
+  color: var(--muted);
+  border-left-color: var(--muted);
+}
+.day-head.empty .day-meta { color: var(--muted); }
+.day-head .undone-badge {
+  display: inline-block;
+  background: var(--warn);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 17px;
+  vertical-align: 1px;
+}
+.day-head .undone-badge.clear {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border: 1px solid var(--ok);
+  line-height: 15px;
+}
+.c-item {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 12px;
+  transition: border-color 0.15s, opacity 0.15s;
+}
+.c-item.is-go {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-soft);
+}
+.c-item.is-done {
+  opacity: 0.72;
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.c-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.c-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--sub);
+  background: var(--sub-soft);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+.c-genre {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 700;
+  margin-left: 4px;
+}
+.c-cf {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--warn);
+  background: var(--warn-bg);
+  border-radius: 999px;
+  padding: 0 7px;
+  margin-left: 4px;
+  vertical-align: 1px;
+}
+.c-name {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 5px 0 2px;
+}
+.c-pen {
+  font-size: 12px;
+  color: var(--muted);
+}
+.c-pr {
+  font-size: 12px;
+  color: var(--ink);
+  margin-top: 4px;
+  opacity: 0.88;
+}
+.c-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.btn-go, .btn-done {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  min-width: 78px;
+  text-align: center;
+}
+.btn-go.on {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--on-accent);
+}
+.btn-done.on {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+.c-inputs {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 6px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+}
+.c-inputs input {
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.c-memo-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  align-items: center;
+}
+.c-memo-row input {
+  padding: 6px 8px;
+  font-size: 12px;
+}
+.x-link {
+  display: inline-block;
+  flex-shrink: 0;
+  background: var(--ink);
+  color: var(--bg);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 9px;
+  border-radius: 8px;
+}
+.btn {
+  appearance: none;
+  border: 0;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.btn.ghost {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.btn.danger {
+  background: #d9384a;
+  color: #fff;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* Map */
+.map-grid-wrap {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.hall-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+}
+.hall-title {
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.block-row {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.blk-btn {
+  position: relative;
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 10px 2px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+  min-width: 0;
+}
+.blk-btn.has-c {
+  border-color: var(--sub);
+}
+.blk-btn.has-go {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+.blk-btn.all-done {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.blk-btn.sel {
+  outline: 2px solid var(--ink);
+}
+.blk-btn.wall {
+  background: var(--bg);
+  border-style: dashed;
+  font-size: 11.5px;
+  padding: 8px 2px;
+}
+.blk-btn.wall.has-go {
+  background: var(--accent-soft);
+  border-style: solid;
+}
+.wall-row {
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  margin-bottom: 6px;
+}
+.blk-badge {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: 10px;
+  font-weight: 800;
+  min-width: 17px;
+  height: 17px;
+  line-height: 17px;
+  border-radius: 999px;
+  padding: 0 4px;
+}
+.blk-badge.done { background: var(--ok); }
+.blk-cnt {
+  display: block;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.confirm-inline {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 8px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.confirm-inline.show { display: flex; }
+textarea.route-out {
+  width: 100%;
+  min-height: 110px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 12px;
+  font-family: inherit;
+  margin-top: 8px;
+}
+.btn-del {
+  appearance: none;
+  border: 1px solid #d9384a;
+  background: transparent;
+  color: #d9384a;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  min-width: 78px;
+}
+.btn-del.armed { background: #d9384a; border-color: #d9384a; color: #fff; }
+.x-warn { font-size: 11px; color: var(--warn); font-weight: 700; flex-shrink: 0; }
+.note.err { color: #d9384a; font-weight: 700; }
+.note.ok { color: var(--ok); }
+@media (max-width: 360px) {
+  .tabs { grid-template-columns: repeat(2, 1fr); }
+  .tabs button { font-size: 11.5px; padding: 8px 2px; }
+}
+@media (max-width: 430px) {
+  .blk-btn { font-size: 12px; padding: 9px 1px; }
+  .blk-cnt { font-size: 8.5px; }
+  .blk-badge { font-size: 9px; min-width: 15px; height: 15px; line-height: 15px; }
+  .c-inputs { grid-template-columns: 96px 1fr; }
+}
+.hidden { display: none !important; }
+@media (min-width: 820px) {
+  .wide-2col {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .map-grid-wrap {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .day-head .undone-badge { color: #241300; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="./index.html" style="display:inline-flex;align-items:center;gap:4px;margin-bottom:10px;font-size:12px;font-weight:700;color:var(--sub);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;">← コミケ巡回ナビ一覧</a>
+  <header class="hero">
+    <h1>★ C109 原神巡回ツール</h1>
+    <p class="sub"><span class="badge">1日目（12/29 火）</span>全160サークル（1日目160件）｜東7・東2・東3・西1・西2</p>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat-box"><div class="val" id="stGo">0件</div><div class="lbl">行く予定</div></div>
+    <div class="stat-box" id="stUndoneBox"><div class="val" id="stUndone">0件</div><div class="lbl" id="stUndoneLbl">未巡回</div></div>
+    <div class="stat-box sub"><div class="val" id="stYen">¥0</div><div class="lbl" id="stRem">予算合計</div></div>
+  </div>
+
+  <nav class="tabs" id="mainTabs">
+    <button type="button" data-tab="list" class="on">🧭 リスト</button>
+    <button type="button" data-tab="go">⭐ 行く予定</button>
+    <button type="button" data-tab="map">🗺️ マップ</button>
+    <button type="button" data-tab="tools">➕ 追加・管理</button>
+  </nav>
+
+  <!-- TAB: LIST -->
+  <section id="tab-list">
+    <div class="card">
+      <div class="controls">
+        <div class="seg" id="daySeg">
+          <button type="button" data-day="全日" class="on">全日</button>
+          <button type="button" data-day="1日目">1日目</button>
+          <button type="button" data-day="2日目">2日目</button>
+          <button type="button" data-day="3日目">3日目</button>
+        </div>
+        <div class="seg" id="startSeg"><button type="button" data-start="東7" class="on">東7から</button><button type="button" data-start="西2" class="">西2から</button></div>
+        <div class="seg" id="genreSeg"><button type="button" data-genre="all" class="on">すべて</button></div>
+        <button type="button" class="chip" id="onlyCfChip" hidden>✓ 確認済のみ</button>
+        <button type="button" class="chip" id="onlyGoChip">⭐ 行く予定のみ</button>
+        <button type="button" class="chip" id="hideDoneChip">✓ 済みを隠す</button>
+      </div>
+      <div class="search-row">
+        <input type="search" id="searchInput" placeholder="サークル名・ペンネーム・スペース(例: ツ15)・メモで検索">
+      </div>
+      <p class="note" id="listCount" style="margin:8px 0 0"></p>
+    </div>
+    <div class="circle-list" id="circleList"></div>
+  </section>
+
+  <!-- TAB: GO -->
+  <section id="tab-go" class="hidden">
+    <div class="card">
+      <h2>⭐ 行く予定＆巡回順ルート</h2>
+      <div class="controls" style="margin-bottom:8px">
+        <div class="seg" id="daySegGo">
+          <button type="button" data-day="全日" class="on">全日</button>
+          <button type="button" data-day="1日目">1日目</button>
+          <button type="button" data-day="2日目">2日目</button>
+          <button type="button" data-day="3日目">3日目</button>
+        </div>
+        <button type="button" class="chip" id="onlyUndoneChip">⏳ 未巡回のみ</button>
+      </div>
+      <p class="note" id="goSummaryNote">「行く予定」にチェックしたサークルが巡回順で並びます。</p>
+      <div class="btn-row">
+        <button type="button" class="btn" id="genRouteBtn">巡回テキストを作成</button>
+        <button type="button" class="btn ghost" id="toggleDoneAllBtn">巡回済みを全解除</button>
+      </div>
+      <div id="routeBoxWrap" class="hidden">
+        <textarea class="route-out" id="routeOut" readonly></textarea>
+        <p class="note" id="copyStatus" style="margin:4px 0 0"></p>
+      </div>
+    </div>
+    <div class="circle-list" id="goList"></div>
+  </section>
+
+  <!-- TAB: MAP -->
+  <section id="tab-map" class="hidden">
+    <div class="card">
+      <h2>🗺️ ブロック配置マップ（東7・東2・東3・西1・西2）</h2>
+      <div class="controls" style="margin-bottom:8px">
+        <div class="seg" id="daySegMap">
+          <button type="button" data-day="全日" class="on">全日</button>
+          <button type="button" data-day="1日目">1日目</button>
+          <button type="button" data-day="2日目">2日目</button>
+          <button type="button" data-day="3日目">3日目</button>
+        </div>
+        <span class="note" id="mapScope" style="margin:0"></span>
+      </div>
+      <p class="note">上が北（壁側）、下が南（入口側）。各マスの数字は<b>登録数</b>、<b style="color:var(--accent-text)">氷雪のバッジ</b>はそのブロックの<b>未巡回の件数</b>、<b style="color:var(--ok)">緑の✓</b>は予定がすべて巡回済み。タップすると下にそのブロックのサークルが出ます。</p>
+      <div class="map-grid-wrap" id="mapArea"></div>
+      <div class="warn-box">⚠️ ブロック単位の目安配置です。正確な島内の位置はWebカタログ会場図でご確認ください。</div>
+    </div>
+    <div class="card hidden" id="mapSelectedCard">
+      <h2 id="mapSelectedTitle">ブロック選択</h2>
+      <div class="circle-list" id="mapCircleList"></div>
+    </div>
+  </section>
+
+  <!-- TAB: TOOLS -->
+  <section id="tab-tools" class="hidden">
+    <div class="wide-2col">
+      <div>
+        <div class="card">
+          <h2>➕ 手動でサークルを追加</h2>
+          <p class="note">プリセットにない推しサークルを巡回順に追加します。</p>
+          <div style="display:grid;gap:8px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <select id="addDay" style="padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px">
+                <option value="1日目" selected>1日目 12/29</option><option value="2日目">2日目 12/30</option><option value="3日目">3日目 12/31</option>
+              </select>
+              <select id="addHall" style="padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px">
+                <option value="東7">東7ホール</option><option value="東2">東2ホール</option><option value="東3">東3ホール</option><option value="西1">西1ホール</option><option value="西2">西2ホール</option>
+              </select>
+            </div>
+            <input type="text" id="addSpace" placeholder="スペース (例: ツ15b / ア-12a)">
+            <input type="text" id="addName" placeholder="サークル名（必須）">
+            <input type="text" id="addPen" placeholder="ペンネーム（任意）">
+            <div style="display:grid;grid-template-columns:120px 1fr;gap:8px">
+              <input type="text" inputmode="numeric" maxlength="7" id="addPrice" placeholder="予算 ¥">
+              <input type="text" id="addX" placeholder="X (@なしでもOK)">
+            </div>
+            <button type="button" class="btn" id="addCircleBtn">行く予定に追加する</button>
+            <p class="note" id="addMsg" style="margin:0;color:var(--ok)"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>📋 追加したサークル<span id="addedCount" class="note" style="font-weight:700"></span></h2>
+          <p class="note">手動追加・候補から追加したサークルです。削除は「削除」を2回押すと消えます。</p>
+          <div class="circle-list" id="addedList"></div>
+        </div>
+
+        <div class="card hidden" id="altCard">
+          <h2>❓ 未確認の追加候補</h2>
+          <p class="note">Webカタログで実在を確認できなかった候補です。</p>
+          <div class="circle-list" id="altList"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>💾 保存・バックアップ</h2>
+          <p class="note">チェック・巡回済み・予算・X・メモは自動で保存されます。JSONを読み込むと、いまの内容はバックアップの内容に置き換わります。</p>
+          <div class="btn-row">
+            <a class="btn" id="dlJsonBtn" href="#" download="c109-genshin-backup.json">JSONバックアップ</a>
+            <a class="btn ghost" id="dlCsvBtn" href="#" download="c109-genshin-list.csv">CSVで保存</a>
+            <label class="btn ghost" for="importFile" style="cursor:pointer">JSONを読み込む</label>
+            <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+          </div>
+          <p class="note" id="backupMsg" style="margin-top:8px"></p>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)">
+            <button type="button" class="btn ghost" id="askResetBtn" style="color:#d9384a">入力データを全部リセット</button>
+            <div class="confirm-inline" id="resetConfirmBox">
+              <span>チェック・価格・メモをすべて消去しますか？</span>
+              <div class="btn-row">
+                <button type="button" class="btn danger" id="doResetBtn">消去する</button>
+                <button type="button" class="btn ghost" id="cancelResetBtn">やめる</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer style="margin:24px 0 8px;padding:0 16px;text-align:center;font-size:11px;color:var(--muted);line-height:1.6;">
+  データ出典：コミックマーケット Webカタログ（2026-12-04照合）／コミケ巡回ナビ（ねだん部）<br>全160サークル（1日目160件）｜東7・東2・東3・西1・西2
+</footer>
+
+<script>
+"use strict";
+const DATA = {"circles":[{"id":"g-0","name":"神ノ仕業","pen":"神野える","hall":"東7","block":"E","space":"04b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-1","name":"LETRA","pen":"滝太郎","hall":"東7","block":"A","space":"09ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-2","name":"torikago","pen":"torino","hall":"東7","block":"A","space":"19ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-3","name":"北原工房。","pen":"北原朋萌。","hall":"東7","block":"A","space":"20ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-4","name":"ZINFANDEL","pen":"ひゅらさん","hall":"東7","block":"A","space":"21ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-5","name":"そらねこよほう","pen":"火ノ","hall":"東7","block":"A","space":"22ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-6","name":"Amaki","pen":"あまき","hall":"東7","block":"A","space":"24ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-7","name":"Verdant Force","pen":"葵 比呂","hall":"東7","block":"A","space":"26a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-8","name":"あいらわーくす-AirA Works-","pen":"香芝あいら","hall":"東7","block":"A","space":"27ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-9","name":"信虎会","pen":"二代目","hall":"東7","block":"A","space":"29ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-10","name":"もつぬきほるもん","pen":"もつぬき","hall":"東7","block":"A","space":"31b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-11","name":"アイオライトの宿＋BEGINNER","pen":"あいを，エス","hall":"東7","block":"A","space":"32ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-12","name":"あろえマカロン水","pen":"キリシェ","hall":"東7","block":"B","space":"25ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-13","name":"しずくま","pen":"穂南しずく","hall":"東7","block":"D","space":"24ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-14","name":"Burlone Brezza","pen":"蚪黄","hall":"東7","block":"D","space":"41ab","pr":"原神　キャライメージかんざし、ストラップ／スタレ　キャライメージかんざし、ストラップ","cf":true,"genre":"","day":"1日目"},{"id":"g-15","name":"ColoR MomenT","pen":"「天猫」Rai","hall":"東7","block":"D","space":"42ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-16","name":"アトリエぽこぽこ","pen":"SUNPICCO＆soda9338","hall":"東7","block":"D","space":"45b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-17","name":"410Gone","pen":"水狂魔王","hall":"東7","block":"D","space":"47b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-18","name":"ぺこぺこ太郎","pen":"ぺこたろ","hall":"東7","block":"E","space":"01ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-19","name":"堅あげおネコ","pen":"ひとはチャン","hall":"東7","block":"E","space":"05ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-20","name":"hakoniwa","pen":"yugo","hall":"東7","block":"E","space":"06a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-21","name":"星彩","pen":"星宮なか","hall":"東7","block":"E","space":"07b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-22","name":"マハラジャエンジニアリング","pen":"マハラジャエンジニアリング","hall":"東7","block":"E","space":"08a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-23","name":"えいてい総合本社","pen":"えいてい","hall":"東7","block":"E","space":"09b","pr":"非常にえっちな氷元素盛りますか？","cf":false,"genre":"","day":"1日目"},{"id":"g-24","name":"大吉農園","pen":"TM","hall":"東7","block":"E","space":"12ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-25","name":"LAND ARK","pen":"杏 奈月","hall":"東7","block":"E","space":"15a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-26","name":"ねこやしき","pen":"ねこや","hall":"東7","block":"E","space":"17a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-27","name":"荒野に花","pen":"あらの","hall":"東7","block":"E","space":"23b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-28","name":"Tonton Works","pen":"とんとろ","hall":"東7","block":"E","space":"25b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-29","name":"秋桜ファルセット","pen":"遙楓ふぁる","hall":"東7","block":"E","space":"26a","pr":"TEYVAT WITH YOU","cf":true,"genre":"","day":"1日目"},{"id":"g-30","name":"ひきこもり屋の猫","pen":"こもり。","hall":"東7","block":"E","space":"30b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-31","name":"れむ睡眠","pen":"remi","hall":"東7","block":"E","space":"33a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-32","name":"Limited Girl","pen":"恵","hall":"東7","block":"E","space":"35a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-33","name":"花綴り","pen":"つづり","hall":"東7","block":"E","space":"36b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-34","name":"きゃらめるぷりん","pen":"yoroiball","hall":"東7","block":"E","space":"40b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-35","name":"えびかにさんぽ","pen":"えびなかに","hall":"東7","block":"E","space":"48a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-36","name":"旗鼓堂","pen":"こー","hall":"東7","block":"F","space":"01b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-37","name":"月旅行","pen":"つりー","hall":"東7","block":"F","space":"04b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-38","name":"iQue","pen":"ナナミヤスナ","hall":"東7","block":"F","space":"09ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-39","name":"はりねずみの隠れ家","pen":"はりさんかく","hall":"東7","block":"F","space":"12a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-40","name":"ほしとら","pen":"めがさ, Tora","hall":"東7","block":"F","space":"18a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-41","name":"境界線","pen":"結城りん","hall":"東7","block":"F","space":"22b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-42","name":"ホシトシン","pen":"nyanya","hall":"東7","block":"F","space":"24ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-43","name":"かぼちゃ牛乳","pen":"緑花","hall":"東7","block":"F","space":"26a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-44","name":"meli*melo","pen":"もっつん*","hall":"東7","block":"F","space":"31a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-45","name":"kinanakizozo","pen":"ダナゾ。","hall":"東7","block":"F","space":"34a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-46","name":"ねおドラッグ","pen":"あかえねお","hall":"東7","block":"F","space":"38a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-47","name":"幻光庭","pen":"ともきち","hall":"東7","block":"F","space":"42a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-48","name":"しゅがーぽっと","pen":"鎮","hall":"東7","block":"F","space":"48a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-49","name":"あぷりこっと","pen":"Ray","hall":"東7","block":"F","space":"48b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-50","name":"ＩＮＤＩＧＯ","pen":"楼くめ","hall":"東7","block":"G","space":"03a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-51","name":"おとといのきまぐれ","pen":"早乙女みお","hall":"東7","block":"G","space":"04a","pr":"コロンビーナおっぱいマウスパッド","cf":false,"genre":"","day":"1日目"},{"id":"g-52","name":"ぽぽんらんど","pen":"ぽぽちゃんぬ","hall":"東7","block":"G","space":"07b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-53","name":"MOMOWORLD","pen":"桃花","hall":"東7","block":"G","space":"08ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-54","name":"棒葉鶏","pen":"葉鶏","hall":"東7","block":"G","space":"13a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-55","name":"Unreal Monster","pen":"まぎょ","hall":"東7","block":"G","space":"13b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-56","name":"りすのパン工房","pen":"リリス","hall":"東7","block":"G","space":"18b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-57","name":"ユキノシタ","pen":"snow","hall":"東7","block":"G","space":"22a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-58","name":"そよ風","pen":"くれきま","hall":"東7","block":"G","space":"26b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-59","name":"月夜珈琲","pen":"卯のアイリス","hall":"東7","block":"G","space":"28b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-60","name":"neo-tral","pen":"神成ネオ","hall":"東7","block":"G","space":"31a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-61","name":"black star velvet","pen":"","hall":"東7","block":"G","space":"32b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-62","name":"アボカドたべたい","pen":"るき","hall":"東7","block":"G","space":"35ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-63","name":"ぺこ連盟","pen":"麻理宮ゆう","hall":"東7","block":"G","space":"36b","pr":"skebまとめ2026／囚われの微熱と、幻光のトリック","cf":false,"genre":"","day":"1日目"},{"id":"g-64","name":"屋根裏の秘密基地","pen":"屋根裏","hall":"東7","block":"G","space":"39a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-65","name":"朧廊社","pen":"鍾優","hall":"東7","block":"G","space":"40b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-66","name":"Blanc Rocher Fleur","pen":"さぼてんロトス","hall":"東7","block":"G","space":"41b","pr":"花を纏う者たちへ、君を","cf":false,"genre":"","day":"1日目"},{"id":"g-67","name":"そよ風と子守唄。","pen":"SUZU","hall":"東7","block":"G","space":"42a","pr":"蓮華の微睡み／SPILL／小さな願い","cf":false,"genre":"","day":"1日目"},{"id":"g-68","name":"順風満帆","pen":"くま太郎","hall":"東7","block":"G","space":"42b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-69","name":"なんにしよっかな","pen":"naako","hall":"東7","block":"G","space":"43a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-70","name":"Yanna~!！","pen":"Pechka","hall":"東7","block":"G","space":"44a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-71","name":"ぺるいくえーしょん","pen":"ぺるぺる","hall":"東7","block":"H","space":"02a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-72","name":"しろくろすたじお","pen":"黒那しろ","hall":"東7","block":"H","space":"02b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-73","name":"みずいろねこ","pen":"YUtuKI","hall":"東7","block":"H","space":"03a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-74","name":"かいたくち","pen":"た～く","hall":"東7","block":"H","space":"05a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-75","name":"ねこのいえ","pen":"あかり。","hall":"東7","block":"H","space":"07b","pr":"原神アイドルプロジェクト／ロノヴァアクリルスタンド","cf":true,"genre":"","day":"1日目"},{"id":"g-76","name":"玻染茶屋","pen":"Az","hall":"東7","block":"H","space":"12a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-77","name":"エフェメール","pen":"nima","hall":"東7","block":"H","space":"12b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-78","name":"shirobox","pen":"白宮詩乃","hall":"東7","block":"H","space":"13ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-79","name":"うぱもの水槽","pen":"うぱも","hall":"東7","block":"H","space":"16ab","pr":"TEYVAT COSTUME／C109新刊セット／アクリル色紙","cf":true,"genre":"","day":"1日目"},{"id":"g-80","name":"泉の底を照らして","pen":"黒瀬すい","hall":"東7","block":"H","space":"17a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-81","name":"しゃけサバ枕","pen":"しゃけサバ","hall":"東7","block":"H","space":"18a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-82","name":"トマト農園","pen":"ヒゲトマト","hall":"東7","block":"H","space":"18b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-83","name":"はりまや","pen":"土佐","hall":"東7","block":"H","space":"21a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-84","name":"はっさくだいふく","pen":"はちやあさ","hall":"東7","block":"H","space":"23a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-85","name":"ユノのちいさなアトリエ","pen":"改原ユノ","hall":"東7","block":"H","space":"23b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-86","name":"おいしいきせつ","pen":"ぽなぺ","hall":"東7","block":"H","space":"28ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-87","name":"七宝伽藍","pen":"696","hall":"東7","block":"H","space":"29b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-88","name":"我誰屋","pen":"まーとん","hall":"東7","block":"H","space":"32ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-89","name":"コンルテ","pen":"kaztora,あやぽんず＊,すばる、詠未","hall":"東7","block":"H","space":"33ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-90","name":"Luminalite","pen":"","hall":"東7","block":"H","space":"44ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-91","name":"マルチーズランド","pen":"寝癖","hall":"東7","block":"I","space":"01ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-92","name":"Fave_C","pen":"紫月ゆかり","hall":"東7","block":"I","space":"02ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-93","name":"さんらいずぽめ","pen":"小字要","hall":"東7","block":"I","space":"03b","pr":"お品書き","cf":false,"genre":"","day":"1日目"},{"id":"g-94","name":"ねじまき堂","pen":"ネジジ","hall":"東7","block":"I","space":"04ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-95","name":"天狐書房","pen":"ひやニキ","hall":"東7","block":"I","space":"15a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-96","name":"Liebe Katze","pen":"はじめ","hall":"東7","block":"I","space":"16a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-97","name":"きゃんでぃやさん","pen":"飴宮リア","hall":"東7","block":"I","space":"17b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-98","name":"テイワット迷子センター","pen":"ねむひな","hall":"東7","block":"I","space":"19b","pr":"","cf":true,"genre":"","day":"1日目"},{"id":"g-99","name":"MIRA MIRA","pen":"ふーか＆しゃな","hall":"東7","block":"I","space":"23a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-100","name":"オムチキン","pen":"オムチキン","hall":"東7","block":"R","space":"12a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-101","name":"キツネ商店","pen":"稲木ツシロ","hall":"東7","block":"F","space":"47a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-102","name":"ゑびしお","pen":"ゆるたね","hall":"東7","block":"G","space":"04b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-103","name":"2気圧121℃20分","pen":"キラメキ","hall":"東7","block":"G","space":"22b","pr":"ひみつのおもちゃ箱／汗と麦茶と氷砂糖／作者が蛍で抜きたいときに作った本！","cf":false,"genre":"","day":"1日目"},{"id":"g-104","name":"しゅがー・める・しふぉん","pen":"ガゼル／みそしる","hall":"東7","block":"G","space":"47b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-105","name":"ETERNAL LAND","pen":"6U☆","hall":"東7","block":"A","space":"23ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-106","name":"Weirdo","pen":"奈倉悠","hall":"東7","block":"A","space":"26b","pr":"炎と戦争の魂","cf":false,"genre":"","day":"1日目"},{"id":"g-107","name":"spig@","pen":"鈴穂ほたる","hall":"東7","block":"A","space":"31a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-108","name":"りりるるべ","pen":"るるべ,りりる","hall":"東7","block":"E","space":"02a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-109","name":"みみえにっき","pen":"古江みみ","hall":"東7","block":"E","space":"18b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-110","name":"あまねこ屋","pen":"甘猫","hall":"東7","block":"E","space":"24b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-111","name":"一通堂","pen":"一通方向","hall":"東7","block":"F","space":"42b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-112","name":"Lawy","pen":"しぐを生お","hall":"東7","block":"G","space":"36a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-113","name":"nanona","pen":"ナノな","hall":"東7","block":"G","space":"48ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-114","name":"Mi","pen":"みず","hall":"東7","block":"H","space":"24a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-115","name":"かなみ屋","pen":"かなみ","hall":"東7","block":"H","space":"26b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-116","name":"Himmelblau","pen":"Himmelblau","hall":"東7","block":"H","space":"41ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-117","name":"神城堂","pen":"神城ノア","hall":"東7","block":"C","space":"04b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-118","name":"とっとこSたろう","pen":"MだSたろう","hall":"東7","block":"A","space":"30ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-119","name":"かれいどすこーぷ","pen":"ほわいとチョコ","hall":"東7","block":"E","space":"09a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-120","name":"ろりろりわんだーらんど","pen":"めだ茶","hall":"東7","block":"E","space":"13ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-121","name":"しゃばだば堂","pen":"そんたっく","hall":"東7","block":"G","space":"21b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-122","name":"樹齢二千年","pen":"樹木／樹齢二千年","hall":"東7","block":"H","space":"29a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-123","name":"ヒラン屋","pen":"音野チアキ","hall":"東7","block":"H","space":"48b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-124","name":"よるによむほん","pen":"夜野（やの）","hall":"東7","block":"A","space":"13ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-125","name":"えぬらんど","pen":"えぬ","hall":"東7","block":"B","space":"03ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-126","name":"GOZZ","pen":"ごぜん","hall":"東7","block":"D","space":"46b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-127","name":"ぼたもち。","pen":"らいりふ","hall":"東7","block":"E","space":"21b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-128","name":"MUM415","pen":"たけのこぺんぎん","hall":"東7","block":"F","space":"15b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-129","name":"しゃけごはん","pen":"無限いろみ","hall":"東7","block":"G","space":"10b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-130","name":"内々","pen":"内々","hall":"東7","block":"G","space":"41a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-131","name":"ひよりの日々録展","pen":"ひより","hall":"東7","block":"G","space":"47a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-132","name":"GamkkyulCircle","pen":"cut_a_lee, WOL, 花魔女","hall":"東7","block":"R","space":"07a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-133","name":"K/s(カス）","pen":"ひよっこ","hall":"東7","block":"V","space":"15b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-134","name":"黒瀬茶楼","pen":"黒瀬ましろ","hall":"東7","block":"E","space":"39b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-135","name":"NE・NAS","pen":"StalkingP","hall":"東7","block":"F","space":"12b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-136","name":"Kyono","pen":"Kyono","hall":"東7","block":"H","space":"27b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-137","name":"ねくすと","pen":"えくえす","hall":"東2","block":"ネ","space":"06b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-138","name":"k4m","pen":"k4m","hall":"東7","block":"B","space":"18ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-139","name":"カルチェラタン","pen":"和紙","hall":"東7","block":"B","space":"43a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-140","name":"天ノ鳥島","pen":"天鳥","hall":"東7","block":"F","space":"11a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-141","name":"Atelier:Dew","pen":"黒雲鵺","hall":"東7","block":"F","space":"25b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-142","name":"猫のお茶会","pen":"茶葉猫","hall":"東7","block":"F","space":"28ab","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-143","name":"夕凪荘","pen":"夕凪","hall":"東7","block":"F","space":"31b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-144","name":"百夜寫眞舘","pen":"百夜イオリ","hall":"東7","block":"G","space":"45a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-145","name":"KUGINI","pen":"いかなご","hall":"東7","block":"H","space":"20b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-146","name":"何とかなれ","pen":"なンとか","hall":"東7","block":"O","space":"19b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-147","name":"ロンリーピーチ","pen":"キエきゅん","hall":"東7","block":"E","space":"17b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-148","name":"さんどいっちせんぱい","pen":"きぃまぽん","hall":"東7","block":"F","space":"35b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-149","name":"Edge Diver","pen":"おおはがり","hall":"東2","block":"ノ","space":"13a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-150","name":"碧","pen":"零","hall":"東3","block":"ヘ","space":"14a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-151","name":"ワカサ人間観察課","pen":"ワカサ人間観察課","hall":"東7","block":"D","space":"26b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-152","name":"MNR.マニュアル","pen":"MNR","hall":"東7","block":"H","space":"31b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-153","name":"おうぎの","pen":"おうぎの","hall":"東7","block":"N","space":"11a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-154","name":"うまぴ書房","pen":"しこぴ/うまぴ","hall":"西2","block":"か","space":"06b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-155","name":"サクライロパレット","pen":"とやまる","hall":"東7","block":"G","space":"37b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-156","name":"ゆったり庵","pen":"甲子二郎","hall":"西1","block":"ま","space":"26b","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-157","name":"ハッピーショップ","pen":"MiYA","hall":"東7","block":"E","space":"10ab","pr":"溺愛×執着 ラブ♡ゲーム3 school／溺愛×執着 ラブ♡ゲーム WEBまとめ本","cf":false,"genre":"","day":"1日目"},{"id":"g-158","name":"もちのアトリエ","pen":"雪丸もち","hall":"東7","block":"I","space":"18a","pr":"","cf":false,"genre":"","day":"1日目"},{"id":"g-159","name":"NavyBlue","pen":"神楽七姫","hall":"東7","block":"B","space":"15a","pr":"","cf":false,"genre":"","day":"1日目"}],"alternates":[]};
+const CFG = {"work":"原神","pfx":"c109_navi_genshin_","halls":["東7","東2","東3","西1","西2"],"defaultStart":"東7","starts":{"東7":{"order":["東7","東2","東3","西1","西2"],"dir":1},"西2":{"order":["西2","西1","東3","東2","東7"],"dir":-1}},"pos":{"東7|W":0,"東7|M":0.4,"東7|V":1,"東7|L":1.4,"東7|U":2,"東7|K":2.4,"東7|T":3,"東7|J":3.4,"東7|S":4,"東7|I":4.4,"東7|R":5,"東7|H":5.4,"東7|Q":6,"東7|G":6.4,"東7|P":7,"東7|F":7.4,"東7|O":8,"東7|E":8.4,"東7|N":9,"東7|D":9.4,"東7|C":10.4,"東7|B":11.4,"東7|A":12.4,"東2|ノ":0,"東2|ネ":1,"東2|ヌ":2,"東2|ニ":3,"東2|ナ":4,"東2|ト":5,"東2|テ":6,"東2|ツ":7,"東2|チ":8,"東2|タ":9,"東2|ソ":10,"東2|セ":11,"東2|ア":12,"東3|ユ":0,"東3|ヤ":1,"東3|モ":2,"東3|メ":3,"東3|ム":4,"東3|ミ":5,"東3|マ":6,"東3|ホ":7,"東3|ヘ":8,"東3|フ":9,"東3|ヒ":10,"東3|ハ":11,"東3|ア":12,"西1|む":0,"西1|ふ":0.4,"西1|み":2,"西1|ひ":1.4,"西1|ま":4,"西1|は":2.4,"西1|ほ":6,"西1|の":3.4,"西1|へ":8,"西1|ね":4.4,"西1|ぬ":5.4,"西1|に":6.4,"西1|な":7.4,"西1|と":8.4,"西1|て":9.4,"西1|つ":10.4,"西1|あ":11.4,"西1|め":12.4,"西2|か":0,"西2|ち":0.4,"西2|お":2,"西2|た":1.4,"西2|え":4,"西2|そ":2.4,"西2|う":6,"西2|せ":3.4,"西2|い":8,"西2|す":4.4,"西2|し":5.4,"西2|さ":6.4,"西2|こ":7.4,"西2|け":8.4,"西2|く":9.4,"西2|き":10.4,"西2|あ":11.4},"hallRows":{"東7":[["M","L","K","J","I","H","G","F","E","D","C","B"],["W","V","U","T","S","R","Q","P","O","N"]],"東2":[["ノ","ネ","ヌ","ニ","ナ","ト","テ","ツ","チ","タ","ソ","セ"]],"東3":[["ユ","ヤ","モ","メ","ム","ミ","マ","ホ","ヘ","フ","ヒ","ハ"]],"西1":[["ふ","ひ","は","の","ね","ぬ","に","な","と","て","つ"],["む","み","ま","ほ","へ"]],"西2":[["ち","た","そ","せ","す","し","さ","こ","け","く","き"],["か","お","え","う","い"]]},"hallWalls":{"東7":[{"block":"A","label":"北・西・東の壁沿い"}],"東2":[{"block":"ア","label":"北壁沿い"}],"東3":[{"block":"ア","label":"北・南・西の壁沿い"}],"西1":[{"block":"あ","label":"北・南の壁沿い"},{"block":"め","label":"西・東の壁沿い"}],"西2":[{"block":"あ","label":"壁沿い（全周）"}]},"genres":[],"markUnconfirmed":false,"routeLabel":"C109 原神","backupName":"c109-genshin-backup.json","csvName":"c109-genshin-list.csv"};
+
+const DAYS = ["1日目","2日目","3日目"];
+const DAY_INFO = {
+  "1日目": { date: "12/29", wd: "火" },
+  "2日目": { date: "12/30", wd: "水" },
+  "3日目": { date: "12/31", wd: "木" }
+};
+const HALL_ORDER = CFG.halls.slice();
+const GENRE_OPTIONS = CFG.genres || [];
+
+// Item-level localStorage helpers (safe for concurrent mini-app sync)
+const PFX = CFG.pfx;
+function lsGet(k, def=""){ try{ const v = localStorage.getItem(PFX+k); return v===null ? def : v; }catch(e){ return def; } }
+function lsSet(k, v){ try{ if(v==="" || v===null || v===false) localStorage.removeItem(PFX+k); else localStorage.setItem(PFX+k, String(v)); }catch(e){} }
+
+function getAdded(){ try{ const a = JSON.parse(lsGet("added", "[]")); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function saveAdded(arr){ try{ if(!arr || !arr.length) localStorage.removeItem(PFX+"added"); else localStorage.setItem(PFX+"added", JSON.stringify(arr)); }catch(e){} }
+
+function isGo(id){ return lsGet("go_"+id) === "1"; }
+function isDone(id){ return lsGet("done_"+id) === "1"; }
+function getPrice(id){ const n = parseInt(lsGet("price_"+id, "0"), 10); return isFinite(n) && n > 0 ? Math.min(n, 9999999) : 0; }
+function getX(id){ return lsGet("x_"+id, ""); }
+function getMemo(id){ return lsGet("memo_"+id, ""); }
+function getDay(id){ return lsGet("day_"+id, ""); }
+function dayOf(c){ return getDay(c.id) || c.day || "2日目"; }
+function dayRank(day){ const i = DAYS.indexOf(day); return i < 0 ? DAYS.length : i; }
+
+function allCircles(){ return DATA.circles.concat(getAdded()); }
+function addedSet(){ return new Set(getAdded().map(a => a.id)); }
+
+function posX(c){
+  const k = c.hall+"|"+c.block;
+  if(k in CFG.pos) return CFG.pos[k];
+  const row = (CFG.hallRows[c.hall] || []).find(r => r.includes(c.block));
+  if(row) return 50 + row.indexOf(c.block)/100;
+  const wi = (CFG.hallWalls[c.hall] || []).findIndex(w => w.block === c.block);
+  if(wi >= 0) return 40 + wi/100;
+  return 99;
+}
+function spaceKey(sp){
+  const m = /^(\d+)(.*)$/.exec(sp || "");
+  return m ? [parseInt(m[1], 10), m[2]] : [999, sp || ""];
+}
+function cmpSpace(a, b){
+  const ka = spaceKey(a), kb = spaceKey(b);
+  return ka[0] - kb[0] || (ka[1] < kb[1] ? -1 : ka[1] > kb[1] ? 1 : 0);
+}
+function routeSort(list, start){
+  const sc = CFG.starts[start] || { order: HALL_ORDER.slice(), dir: 1 };
+  return list.slice().sort((a,b) => {
+    let d = dayRank(dayOf(a)) - dayRank(dayOf(b));
+    if(d) return d;
+    const ia = sc.order.indexOf(a.hall), ib = sc.order.indexOf(b.hall);
+    d = (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    if(d) return d;
+    d = (sc.dir || 1) * (posX(a) - posX(b));
+    if(d) return d;
+    return cmpSpace(a.space, b.space);
+  });
+}
+function yen(n){ return "¥" + Number(n || 0).toLocaleString("ja-JP"); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function normText(s){
+  let t = String(s==null?"":s);
+  try { t = t.normalize("NFKC"); } catch(e){}
+  return t.toLowerCase();
+}
+function normX(x){
+  let s = String(x==null?"":x).trim();
+  if(!s) return "";
+  s = s.replace(/^https?:\/\//i, "").replace(/^(www\.|mobile\.)?(x|twitter)\.com\//i, "");
+  s = s.replace(/^@+/, "");
+  if(/\s/.test(s)) return "";
+  s = s.split(/[/?#]/)[0];
+  return /^[A-Za-z0-9_]{1,15}$/.test(s) ? s : "";
+}
+function cleanPrice(v){
+  let s = String(v==null?"":v);
+  try { s = s.normalize("NFKC"); } catch(e){}
+  s = s.replace(/[,\s¥￥]/g, "");
+  if(!s || s.charAt(0) === "-") return "";
+  if(/e/i.test(s)) return "";
+  const m = /^(\d+)/.exec(s);
+  if(!m) return "";
+  const n = Math.min(parseInt(m[1], 10) || 0, 9999999);
+  return n > 0 ? String(n) : "";
+}
+function parseSpace(raw){
+  let s = String(raw==null?"":raw);
+  try { s = s.normalize("NFKC"); } catch(e){}
+  s = s.replace(/\s+/g," ").trim();
+  if(!s) return { block:"他", space:"" };
+  let m = /^([^\d\s\-–—]+)[\s\-–—]*([0-9][0-9a-zA-Z]*)$/.exec(s);
+  if(m) return { block:m[1], space:m[2] };
+  m = /^([^\d\s\-–—]+)$/.exec(s);
+  if(m) return { block:m[1], space:"" };
+  m = /^([0-9][0-9a-zA-Z]*)$/.exec(s);
+  if(m) return { block:"他", space:m[1] };
+  return { block:"他", space:s };
+}
+function locText(c){ return `${dayOf(c)} ${c.hall} ${c.block}${c.space ? "-" + c.space : ""}`; }
+
+let ui = { tab:"list", start:CFG.defaultStart, day:"全日", genre:"all", onlyGo:false, onlyUndone:false, hideDone:false, onlyCf:false, q:"", mapSel:null };
+let pendingDel = null;
+
+function updateStats(){
+  const all = allCircles();
+  const gos = all.filter(c => isGo(c.id));
+  const dones = gos.filter(c => isDone(c.id));
+  const undone = gos.length - dones.length;
+  let totalYen = 0, remYen = 0;
+  gos.forEach(c => {
+    const p = getPrice(c.id);
+    totalYen += p;
+    if(!isDone(c.id)) remYen += p;
+  });
+  document.getElementById("stGo").textContent = gos.length + "件";
+  document.getElementById("stYen").textContent = dones.length ? yen(remYen) : yen(totalYen);
+  document.getElementById("stRem").textContent = dones.length ? "残り予算" : "予算合計";
+
+  const uBox = document.getElementById("stUndoneBox");
+  document.getElementById("stUndone").textContent = undone + "件";
+  uBox.classList.toggle("warn", undone > 0);
+  uBox.classList.toggle("all-clear", undone === 0 && gos.length > 0);
+  document.getElementById("stUndoneLbl").textContent = undone === 0 && gos.length > 0 ? "未巡回 完了！" : "未巡回";
+}
+
+function renderCircleCard(c){
+  const go = isGo(c.id);
+  const done = isDone(c.id);
+  const price = lsGet("price_"+c.id, "");
+  const x = getX(c.id);
+  const memo = getMemo(c.id);
+  const xUser = normX(x);
+  const xBtn = xUser ? `<a class="x-link" href="https://x.com/${encodeURIComponent(xUser)}" target="_blank" rel="noopener">Xを見る</a>` : "";
+  const xWarn = (x && !xUser) ? `<span class="x-warn">ID形式?</span>` : "";
+  const isAdded = addedSet().has(c.id);
+  const delLabel = pendingDel === c.id ? "本当に削除" : "削除";
+  const delBtn = isAdded ? `<button type="button" class="btn-del${pendingDel === c.id ? " armed" : ""}" data-act="del">${delLabel}</button>` : "";
+  const cfBadge = (CFG.markUnconfirmed && c.cf === false) ? `<span class="c-cf">Web未確認</span>` : "";
+  const genreBadge = c.genre ? `<span class="c-genre">ジャンル${esc(c.genre)}</span>` : "";
+  const cls = "c-item" + (done ? " is-done" : (go ? " is-go" : ""));
+  return `
+    <div class="${cls}" data-id="${esc(c.id)}">
+      <div class="c-top">
+        <div>
+          <span class="c-loc">${esc(locText(c))}</span>${genreBadge}${cfBadge}
+          <div class="c-name">${esc(c.name)}</div>
+          ${c.pen ? `<div class="c-pen">${esc(c.pen)}</div>` : ""}
+          ${c.pr ? `<div class="c-pr">${esc(c.pr)}</div>` : ""}
+        </div>
+        <div class="c-actions">
+          <button type="button" class="btn-go ${go?"on":""}" data-act="go">${go?"⭐ 予定中":"＋ 行く"}</button>
+          ${go ? `<button type="button" class="btn-done ${done?"on":""}" data-act="done">${done?"✓ 巡回済":"未巡回"}</button>` : ""}
+          ${delBtn}
+        </div>
+      </div>
+      <div class="c-inputs">
+        <input type="text" inputmode="numeric" maxlength="7" placeholder="予算 ¥" value="${esc(price)}" data-field="price">
+        <input type="text" placeholder="X (@id)" value="${esc(x)}" data-field="x">
+      </div>
+      <div class="c-memo-row">
+        <input type="text" placeholder="メモ（新刊・既刊・注意点など）" value="${esc(memo)}" data-field="memo">
+        ${xBtn}${xWarn}
+      </div>
+    </div>
+  `;
+}
+
+function deleteCircle(id){
+  saveAdded(getAdded().filter(a => a.id !== id));
+  ["go_","done_","price_","x_","memo_","day_"].forEach(k => lsSet(k+id, ""));
+  pendingDel = null;
+  renderAll();
+}
+
+function bindCardEvents(container){
+  container.onclick = e => {
+    const btn = e.target.closest("button[data-act]");
+    if(!btn) return;
+    const item = btn.closest(".c-item");
+    if(!item) return;
+    const id = item.dataset.id;
+    const act = btn.dataset.act;
+    if(act === "go"){
+      pendingDel = null;
+      const next = !isGo(id);
+      lsSet("go_"+id, next ? "1" : "");
+      if(!next) lsSet("done_"+id, "");
+      renderAll();
+    } else if(act === "done"){
+      pendingDel = null;
+      lsSet("done_"+id, !isDone(id) ? "1" : "");
+      renderAll();
+    } else if(act === "del"){
+      if(pendingDel === id) deleteCircle(id);
+      else { pendingDel = id; renderAll(); }
+    }
+  };
+  container.oninput = e => {
+    const inp = e.target.closest("input[data-field]");
+    if(!inp) return;
+    const item = inp.closest(".c-item");
+    if(!item) return;
+    const id = item.dataset.id;
+    const f = inp.dataset.field;
+    if(f === "price"){
+      const clean = cleanPrice(inp.value);
+      if(inp.value !== clean) inp.value = clean;
+      lsSet("price_"+id, clean);
+      updateStats();
+      const g = item.closest(".day-group");
+      if(g) refreshDayHead(g);
+    } else {
+      lsSet(f+"_"+id, inp.value.trim());
+      if(f === "x"){
+        const wrap = item.querySelector(".c-memo-row");
+        const oldBtn = wrap.querySelector(".x-link");
+        const oldWarn = wrap.querySelector(".x-warn");
+        const user = normX(inp.value.trim());
+        if(oldBtn) oldBtn.remove();
+        if(oldWarn) oldWarn.remove();
+        if(user){
+          const a = document.createElement("a");
+          a.className = "x-link";
+          a.href = "https://x.com/" + encodeURIComponent(user);
+          a.target = "_blank"; a.rel = "noopener"; a.textContent = "Xを見る";
+          wrap.appendChild(a);
+        } else if(inp.value.trim()){
+          const s = document.createElement("span");
+          s.className = "x-warn"; s.textContent = "ID形式?";
+          wrap.appendChild(s);
+        }
+      }
+    }
+  };
+}
+
+function renderDayHead(day, arr, mode, dayAllCount){
+  const info = DAY_INFO[day] || { date:"", wd:"" };
+  const goArr = arr.filter(c => isGo(c.id));
+  const doneCnt = goArr.filter(c => isDone(c.id)).length;
+  const undoneCnt = goArr.length - doneCnt;
+  const budget = goArr.reduce((s,c) => s + getPrice(c.id), 0);
+  const parts = [];
+  if(mode === "list" && arr.length !== goArr.length) parts.push(`${arr.length}件`);
+  if(mode === "list" && typeof dayAllCount === "number" && dayAllCount !== arr.length && ui.q.trim() === "" && !ui.onlyGo && !ui.hideDone && !ui.onlyCf && ui.genre === "all") parts.push(`全${dayAllCount}件`);
+  parts.push(`予定 ${goArr.length}件`);
+  if(goArr.length){
+    parts.push(undoneCnt
+      ? `<span class="undone-badge">未巡回 ${undoneCnt}件</span>`
+      : `<span class="undone-badge clear">✓ 未巡回 0件</span>`);
+  }
+  parts.push(`合計 ${yen(budget)}`);
+  if(doneCnt) parts.push(`巡回済 ${doneCnt}/${goArr.length}`);
+  return `<div class="day-head${arr.length ? "" : " empty"}">
+      <span class="day-title">📅 ${esc(day)}（${info.date} ${info.wd}）</span>
+      <span class="day-meta">${arr.length ? parts.join(" · ") : "登録なし"}</span>
+    </div>`;
+}
+
+function refreshDayHead(dayGroup){
+  const day = dayGroup.dataset.day;
+  const head = dayGroup.querySelector(".day-head");
+  if(!day || !head) return;
+  const ids = new Set([...dayGroup.querySelectorAll(".c-item")].map(e => e.dataset.id));
+  const arr = allCircles().filter(c => ids.has(c.id));
+  const dayAll = allCircles().filter(c => dayOf(c) === day);
+  const mode = ui.tab === "go" ? "go" : "list";
+  head.outerHTML = renderDayHead(day, arr, mode, dayAll.length);
+}
+
+function renderDayGroups(el, list, mode){
+  const days = ui.day === "全日" ? DAYS.slice() : [ui.day];
+  const all = allCircles();
+  let html = "";
+  let any = false;
+  days.forEach(day => {
+    const arr = list.filter(c => dayOf(c) === day);
+    const dayAll = all.filter(c => dayOf(c) === day);
+    if(!arr.length && ui.day === "全日") return;
+    any = true;
+    html += `<div class="day-group" data-day="${esc(day)}">${renderDayHead(day, arr, mode, dayAll.length)}`;
+    if(arr.length){
+      html += `<div class="circle-list">${arr.map(renderCircleCard).join("")}</div>`;
+    } else {
+      const msg = dayAll.length
+        ? "条件に合うサークルがありません。絞り込み（日程・ジャンル・行く予定・検索など）を解除してみてください。"
+        : "この日程のサークルはまだ登録されていません。「➕ 追加・管理」から日程を選んで追加できます。";
+      html += `<div class="card"><p class="note" style="margin:0">${msg}</p></div>`;
+    }
+    html += `</div>`;
+  });
+  if(!any){
+    html = `<div class="card"><p class="note" style="margin:0">条件に合うサークルがありません。</p></div>`;
+  }
+  el.innerHTML = html;
+}
+
+function renderList(){
+  const qRaw = ui.q.trim();
+  const q = normText(qRaw), qc = q.replace(/\s+/g,"");
+  let list = routeSort(allCircles(), ui.start);
+  const total = list.length;
+  list = list.filter(c => {
+    if(ui.day !== "全日" && dayOf(c) !== ui.day) return false;
+    if(ui.genre !== "all" && String(c.genre) !== ui.genre) return false;
+    if(ui.onlyCf && c.cf === false) return false;
+    if(ui.onlyGo && !isGo(c.id)) return false;
+    if(ui.hideDone && isDone(c.id)) return false;
+    if(q){
+      const hay = normText([c.name, c.pen, c.hall, c.block, c.space, c.block+c.space,
+        c.block+"-"+c.space, c.block+" "+c.space, c.pr, c.genre, dayOf(c),
+        getMemo(c.id), getX(c.id)].join(" "));
+      if(!(hay.includes(q) || hay.replace(/\s+/g,"").includes(qc))) return false;
+    }
+    return true;
+  });
+  const scope = qRaw ? `検索「${qRaw.length > 40 ? qRaw.slice(0, 40) + "…" : qRaw}」` : `${ui.day}・${ui.start}スタート順`;
+  document.getElementById("listCount").textContent = `表示中: ${list.length}件 / 全${total}件（${scope}）`;
+  renderDayGroups(document.getElementById("circleList"), list, "list");
+}
+
+function renderGo(){
+  const gosAll = routeSort(allCircles().filter(c => isGo(c.id) && (ui.day === "全日" || dayOf(c) === ui.day)), ui.start);
+  const doneCnt = gosAll.filter(c => isDone(c.id)).length;
+  const undoneCnt = gosAll.length - doneCnt;
+  const gos = ui.onlyUndone ? gosAll.filter(c => !isDone(c.id)) : gosAll;
+  const total = gosAll.reduce((s,c) => s + getPrice(c.id), 0);
+  const shownTotal = gos.reduce((s,c) => s + getPrice(c.id), 0);
+  const el = document.getElementById("goList");
+  const note = document.getElementById("goSummaryNote");
+  document.getElementById("toggleDoneAllBtn").textContent = ui.day === "全日" ? "巡回済みを全解除（全日程）" : `巡回済みを全解除（${ui.day}）`;
+  if(gos.length){
+    renderDayGroups(el, gos, "go");
+    note.innerHTML = `${esc(ui.day)}の予定 ${gosAll.length}件 · 未巡回 <span style="color:var(--warn);font-weight:800">${undoneCnt}件</span> · 合計 ${yen(total)}${doneCnt ? `（巡回済 ${doneCnt}件）` : ""}${ui.onlyUndone ? `／未巡回のみ表示 ${gos.length}件 ${yen(shownTotal)}` : ""}／${esc(ui.start)}スタート順`;
+  } else if(gosAll.length){
+    el.innerHTML = `<div class="card"><p class="note" style="margin:0">🎉 この日程の予定はすべて巡回済みです！「⏳ 未巡回のみ」を解除すると巡回済みも見られます。</p></div>`;
+    note.innerHTML = `${esc(ui.day)}の予定 ${gosAll.length}件 · 未巡回 <span style="color:var(--ok);font-weight:800">0件</span> · 合計 ${yen(total)}／${esc(ui.start)}スタート順`;
+  } else {
+    el.innerHTML = `<div class="card"><p class="note" style="margin:0">${ui.day === "全日" ? "まだ「行く予定」がありません。" : ui.day + "の「行く予定」はまだありません。"}リストから「＋ 行く」を押してみてください。</p></div>`;
+    note.textContent = "「行く予定」にチェックしたサークルが巡回順で並びます。";
+  }
+}
+
+function blockButton(hall, blk, arr, wallLabel){
+  const goArr = arr.filter(c => isGo(c.id));
+  const undoneCnt = goArr.filter(c => !isDone(c.id)).length;
+  const allDone = goArr.length > 0 && undoneCnt === 0;
+  const k = hall + "|" + blk;
+  const sel = ui.mapSel === k;
+  const badge = undoneCnt
+    ? `<span class="blk-badge">${undoneCnt}</span>`
+    : (allDone ? `<span class="blk-badge done">✓</span>` : "");
+  const tip = `${k}：登録${arr.length}件・予定${goArr.length}件・未巡回${undoneCnt}件` + (wallLabel ? `（${wallLabel}）` : "");
+  return `
+    <button type="button" class="blk-btn ${arr.length?"has-c":""} ${undoneCnt?"has-go":""} ${allDone?"all-done":""} ${sel?"sel":""} ${wallLabel?"wall":""}" data-hb="${esc(k)}" title="${esc(tip)}" aria-label="${esc(tip)}">
+      ${badge}
+      ${esc(blk)}
+      <span class="blk-cnt">${arr.length}</span>
+    </button>
+  `;
+}
+
+function renderMap(){
+  const all = allCircles();
+  const inDay = all.filter(c => ui.day === "全日" || dayOf(c) === ui.day);
+  const byHB = {};
+  inDay.forEach(c => {
+    const k = c.hall + "|" + c.block;
+    (byHB[k] = byHB[k] || []).push(c);
+  });
+  const area = document.getElementById("mapArea");
+  area.innerHTML = HALL_ORDER.map(hall => {
+    const rows = (CFG.hallRows[hall] || []).map(r => r.slice());
+    const walls = (CFG.hallWalls[hall] || []);
+    const known = new Set(rows.flat().concat(walls.map(w => w.block)));
+    const extra = Object.keys(byHB).filter(k => k.split("|")[0] === hall)
+      .map(k => k.split("|")[1]).filter(b => !known.has(b))
+      .sort((a, b) => {
+        const d = posX({hall, block:a, space:""}) - posX({hall, block:b, space:""});
+        return d || (a < b ? -1 : a > b ? 1 : 0);
+      });
+    if(extra.length) rows.push(extra);
+    const hallKeys = Object.keys(byHB).filter(k => k.split("|")[0] === hall);
+    const cnt = hallKeys.reduce((s, k) => s + byHB[k].length, 0);
+    const goCnt = hallKeys.reduce((s, k) => s + byHB[k].filter(c => isGo(c.id)).length, 0);
+    return `
+      <div class="hall-box">
+        <div class="hall-title"><span>${esc(hall)}ホール</span><span class="note" style="margin:0">${cnt}件・予定${goCnt}件</span></div>
+        ${walls.length ? `<div class="block-row wall-row">${walls.map(w => blockButton(hall, w.block, byHB[hall+"|"+w.block] || [], w.label)).join("")}</div>` : ""}
+        ${rows.map(row => `<div class="block-row" style="grid-template-columns:repeat(${row.length}, minmax(0,1fr))">${row.map(blk => blockButton(hall, blk, byHB[hall+"|"+blk] || [])).join("")}</div>`).join("")}
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("mapScope").textContent = `表示中：${ui.day}・${inDay.length}件`;
+
+  const selCard = document.getElementById("mapSelectedCard");
+  if(ui.mapSel){
+    const parts = ui.mapSel.split("|");
+    const h = parts[0], b = parts.slice(1).join("|");
+    const list = routeSort(all.filter(c => c.hall === h && c.block === b && (ui.day === "全日" || dayOf(c) === ui.day)), ui.start);
+    const goArr = list.filter(c => isGo(c.id));
+    const undoneCnt = goArr.filter(c => !isDone(c.id)).length;
+    document.getElementById("mapSelectedTitle").innerHTML = `${esc(h)} ${esc(b)}${b ? "ブロック" : ""}（${list.length}件${goArr.length ? `・未巡回 <span style="color:var(--warn);font-weight:800">${undoneCnt}件</span>` : ""}）`;
+    document.getElementById("mapCircleList").innerHTML = list.length
+      ? list.map(renderCircleCard).join("")
+      : `<p class="note">${ui.day === "全日" ? "このブロックに該当サークルはありません。" : "この日程ではこのブロックに登録がありません。"}</p>`;
+    selCard.classList.remove("hidden");
+  } else {
+    selCard.classList.add("hidden");
+  }
+}
+
+function renderAlts(){
+  const el = document.getElementById("altList");
+  const card = document.getElementById("altCard");
+  if(!DATA.alternates.length){ el.innerHTML = ""; card.classList.add("hidden"); return; }
+  card.classList.remove("hidden");
+  const have = addedSet();
+  el.innerHTML = DATA.alternates.map(c => {
+    const already = have.has(c.id);
+    return `
+      <div class="c-item">
+        <div class="c-top">
+          <div>
+            <span class="c-loc">${esc(locText(c))}</span>
+            <div class="c-name">${esc(c.name)}</div>
+            ${c.pen ? `<div class="c-pen">${esc(c.pen)}</div>` : ""}
+          </div>
+          <button type="button" class="btn ${already?"ghost":""}" data-add-alt="${esc(c.id)}" ${already?"disabled":""}>${already?"追加済み":"追加"}</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderAddedList(){
+  const added = getAdded();
+  document.getElementById("addedCount").textContent = added.length ? `（${added.length}件）` : "";
+  const el = document.getElementById("addedList");
+  if(!added.length){
+    el.innerHTML = `<p class="note" style="margin:0">まだ追加したサークルはありません。ここに追加分が並び、いつでも削除できます。</p>`;
+    return;
+  }
+  el.innerHTML = added.map(c => {
+    const delLabel = pendingDel === c.id ? "本当に削除" : "削除";
+    return `
+      <div class="c-item" data-id="${esc(c.id)}">
+        <div class="c-top">
+          <div>
+            <span class="c-loc">${esc(locText(c))}</span>
+            <div class="c-name">${esc(c.name)}</div>
+            ${c.pen ? `<div class="c-pen">${esc(c.pen)}</div>` : ""}
+          </div>
+          <div class="c-actions">
+            <button type="button" class="btn-del${pendingDel === c.id ? " armed" : ""}" data-act="del">${delLabel}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderAll(){
+  updateStats();
+  if(ui.tab === "list") renderList();
+  else if(ui.tab === "go") renderGo();
+  else if(ui.tab === "map") renderMap();
+  else if(ui.tab === "tools"){ renderAlts(); renderAddedList(); }
+}
+
+// Tab switching
+document.getElementById("mainTabs").onclick = e => {
+  const b = e.target.closest("button[data-tab]");
+  if(!b) return;
+  ui.tab = b.dataset.tab;
+  pendingDel = null;
+  document.querySelectorAll("#mainTabs button").forEach(x => x.classList.toggle("on", x === b));
+  ["list","go","map","tools"].forEach(t => document.getElementById("tab-"+t).classList.toggle("hidden", t !== ui.tab));
+  renderAll();
+};
+
+// Filters
+function setDay(day){
+  ui.day = day;
+  document.querySelectorAll("button[data-day]").forEach(b => b.classList.toggle("on", b.dataset.day === day));
+  renderAll();
+}
+document.querySelectorAll("#daySeg, #daySegGo, #daySegMap").forEach(el => {
+  el.onclick = e => {
+    const b = e.target.closest("button[data-day]");
+    if(!b) return;
+    setDay(b.dataset.day);
+  };
+});
+document.getElementById("startSeg").onclick = e => {
+  const b = e.target.closest("button[data-start]");
+  if(!b) return;
+  ui.start = b.dataset.start;
+  document.querySelectorAll("#startSeg button").forEach(x => x.classList.toggle("on", x === b));
+  renderAll();
+};
+document.getElementById("genreSeg").onclick = e => {
+  const b = e.target.closest("button[data-genre]");
+  if(!b) return;
+  ui.genre = b.dataset.genre;
+  document.querySelectorAll("#genreSeg button").forEach(x => x.classList.toggle("on", x === b));
+  renderAll();
+};
+document.getElementById("onlyGoChip").onclick = e => {
+  ui.onlyGo = !ui.onlyGo;
+  e.currentTarget.classList.toggle("on", ui.onlyGo);
+  renderAll();
+};
+document.getElementById("hideDoneChip").onclick = e => {
+  ui.hideDone = !ui.hideDone;
+  e.currentTarget.classList.toggle("on", ui.hideDone);
+  renderAll();
+};
+document.getElementById("onlyUndoneChip").onclick = e => {
+  ui.onlyUndone = !ui.onlyUndone;
+  e.currentTarget.classList.toggle("on", ui.onlyUndone);
+  renderAll();
+};
+if(CFG.markUnconfirmed){
+  const cfChip = document.getElementById("onlyCfChip");
+  cfChip.hidden = false;
+  cfChip.onclick = e => {
+    ui.onlyCf = !ui.onlyCf;
+    e.currentTarget.classList.toggle("on", ui.onlyCf);
+    renderAll();
+  };
+}
+document.getElementById("searchInput").oninput = e => {
+  ui.q = e.target.value;
+  renderList();
+};
+
+// Map click
+document.getElementById("mapArea").onclick = e => {
+  const b = e.target.closest("button[data-hb]");
+  if(!b) return;
+  ui.mapSel = b.dataset.hb;
+  renderMap();
+};
+
+// Bind card lists
+["circleList","goList","mapCircleList","addedList"].forEach(id => bindCardEvents(document.getElementById(id)));
+
+// Route text generator
+document.getElementById("genRouteBtn").onclick = () => {
+  const gos = routeSort(allCircles().filter(c => isGo(c.id) && (ui.day === "全日" || dayOf(c) === ui.day)), ui.start);
+  const total = gos.reduce((s,c) => s + getPrice(c.id), 0);
+  const line = (c, n) => {
+    const p = getPrice(c.id);
+    const d = isDone(c.id) ? "[済] " : "";
+    return `${n}. ${d}${c.hall} ${c.block}${c.space ? "-" + c.space : ""} ${c.name}${p ? " ("+yen(p)+")" : ""}`;
+  };
+  let text;
+  if(!gos.length){
+    text = "行く予定がありません。";
+  } else if(ui.day === "全日"){
+    const lines = [];
+    let n = 0;
+    DAYS.forEach(day => {
+      const arr = gos.filter(c => dayOf(c) === day);
+      if(!arr.length) return;
+      const info = DAY_INFO[day];
+      const dayTotal = arr.reduce((s,c) => s + getPrice(c.id), 0);
+      lines.push(`■ ${day}（${info.date} ${info.wd}） ${arr.length}件 · ${yen(dayTotal)}`);
+      arr.forEach(c => { n++; lines.push(line(c, n)); });
+      lines.push("");
+    });
+    text = `【${CFG.routeLabel}巡回順（全日・${ui.start}〜）】\n` + lines.join("\n").trim() + `\n合計予算: ${yen(total)}（${gos.length}件）`;
+  } else {
+    const info = DAY_INFO[ui.day] || { date:"", wd:"" };
+    const lines = gos.map((c, i) => line(c, i+1));
+    text = `【${CFG.routeLabel}巡回順（${ui.day} ${info.date} ${info.wd}・${ui.start}〜）】\n` + lines.join("\n") + `\n合計予算: ${yen(total)}（${gos.length}件）`;
+  }
+  const box = document.getElementById("routeOut");
+  box.value = text;
+  document.getElementById("routeBoxWrap").classList.remove("hidden");
+  const status = document.getElementById("copyStatus");
+  status.textContent = "上のテキストを長押ししてコピーしてください。";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      status.textContent = "クリップボードにコピーしました！（下の枠から長押しコピーもできます）";
+    }).catch(() => {
+      box.focus();
+      box.select();
+    });
+  } else {
+    box.focus();
+    box.select();
+  }
+};
+
+document.getElementById("toggleDoneAllBtn").onclick = () => {
+  const targets = ui.day === "全日" ? allCircles() : allCircles().filter(c => dayOf(c) === ui.day);
+  targets.forEach(c => lsSet("done_"+c.id, ""));
+  renderAll();
+};
+
+// Manual add
+document.getElementById("addCircleBtn").onclick = () => {
+  const msgEl = document.getElementById("addMsg");
+  const day = document.getElementById("addDay").value;
+  const hall = document.getElementById("addHall").value;
+  const spRaw = document.getElementById("addSpace").value.trim();
+  const name = document.getElementById("addName").value.trim();
+  const pen = document.getElementById("addPen").value.trim();
+  const price = cleanPrice(document.getElementById("addPrice").value);
+  const x = document.getElementById("addX").value.trim();
+  const fail = m => { msgEl.className = "note err"; msgEl.textContent = m; };
+  if(!name){ fail("サークル名を入れてください。"); document.getElementById("addName").focus(); return; }
+  const parsed = parseSpace(spRaw);
+  const dup = allCircles().some(c => c.hall === hall && c.block === parsed.block && c.space === parsed.space && normText(c.name) === normText(name));
+  if(dup){ fail(`同じサークルがすでにあります（${hall} ${parsed.block}${parsed.space ? "-" + parsed.space : ""} ${name}）。`); return; }
+  const id = "custom-" + Date.now() + "-" + Math.random().toString(36).slice(2,6);
+  const added = getAdded();
+  added.push({ id, genre:"追加", day, name, pen, hall, block:parsed.block, space:parsed.space, pr:"", cf:true });
+  saveAdded(added);
+  lsSet("go_"+id, "1");
+  if(price) lsSet("price_"+id, price);
+  if(x) lsSet("x_"+id, x);
+  ["addSpace","addName","addPen","addPrice","addX"].forEach(k => document.getElementById(k).value = "");
+  pendingDel = null;
+  let msg = `「${name}」を${day}（${hall} ${parsed.block}${parsed.space ? "-" + parsed.space : ""}）の行く予定に追加しました！`;
+  if(!spRaw) msg += " スペースは空のままです（あとで追加・管理から削除できます）。";
+  if(ui.day !== "全日" && ui.day !== day){
+    setDay(day);
+    msg += `（${day}表示に切り替えました）`;
+  } else {
+    renderAll();
+  }
+  msgEl.className = "note ok";
+  msgEl.textContent = msg;
+};
+
+// Alternates add
+document.getElementById("altList").onclick = e => {
+  const b = e.target.closest("button[data-add-alt]");
+  if(!b) return;
+  const c = DATA.alternates.find(x => x.id === b.dataset.addAlt);
+  if(!c) return;
+  const added = getAdded();
+  if(!added.some(x => x.id === c.id)){
+    added.push({ id:c.id, day:c.day || "2日目", name:c.name, pen:c.pen || "", hall:c.hall, block:c.block, space:c.space, genre:c.genre || "追加", pr:c.pr || "", cf:c.cf !== false });
+    saveAdded(added);
+  }
+  lsSet("go_"+c.id, "1");
+  pendingDel = null;
+  renderAll();
+};
+
+// Backup & Export
+document.getElementById("dlJsonBtn").onclick = e => {
+  const dump = { meta:{ app:"c109-"+CFG.work, version:2, exportedAt:new Date().toISOString() }, added: getAdded(), items: {} };
+  allCircles().forEach(c => {
+    const o = {};
+    if(isGo(c.id)) o.go = true;
+    if(isDone(c.id)) o.done = true;
+    const p = lsGet("price_"+c.id); if(p) o.price = p;
+    const x = getX(c.id); if(x) o.x = x;
+    const m = getMemo(c.id); if(m) o.memo = m;
+    const ownDay = c.day || "2日目";
+    if(dayOf(c) !== ownDay) o.day = dayOf(c);
+    dump.items[c.id] = o;
+  });
+  const blob = new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" });
+  e.currentTarget.href = URL.createObjectURL(blob);
+  document.getElementById("backupMsg").textContent = "JSONバックアップを作成しました。";
+};
+
+document.getElementById("dlCsvBtn").onclick = e => {
+  const rows = [["行く予定","巡回済","日程","ホール","ブロック","スペース","ジャンル","サークル名","ペンネーム","予算","X","メモ"]];
+  const safe = v => { const s = String(v == null ? "" : v); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; };
+  routeSort(allCircles(), ui.start).forEach(c => {
+    rows.push([
+      isGo(c.id)?"1":"0", isDone(c.id)?"1":"0", dayOf(c),
+      c.hall, c.block, c.space, c.genre||"", c.name, c.pen||"",
+      lsGet("price_"+c.id,""), getX(c.id), getMemo(c.id)
+    ].map(safe));
+  });
+  const csv = "\uFEFF" + rows.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(",")).join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  e.currentTarget.href = URL.createObjectURL(blob);
+  document.getElementById("backupMsg").textContent = "CSVファイルを作成しました。";
+};
+
+document.getElementById("importFile").onchange = e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const msgEl = document.getElementById("backupMsg");
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const d = JSON.parse(r.result);
+      if(!d || typeof d !== "object" || Array.isArray(d)) throw new Error("bad");
+      // 別の作品ページのバックアップを取り込むと、このページの入力がすべて消えてしまうため先に弾く
+      const appTag = (typeof CFG !== "undefined" && CFG.work) ? "c109-" + CFG.work : "c109-aikatsu";
+      if(d.meta && typeof d.meta.app === "string" && d.meta.app !== appTag){
+        msgEl.textContent = "このバックアップは別のページ（" + d.meta.app + "）のものです。このページのバックアップを選んでください。";
+        return;
+      }
+      const added = (Array.isArray(d.added) ? d.added : [])
+        .filter(a => a && typeof a.id === "string" && typeof a.name === "string")
+        .map(a => ({
+          id: a.id,
+          day: DAYS.includes(a.day) ? a.day : "2日目",
+          name: String(a.name || ""),
+          pen: String(a.pen || ""),
+          hall: String(a.hall || ""),
+          block: String(a.block || ""),
+          space: String(a.space || ""),
+          genre: String(a.genre || "追加"),
+          pr: String(a.pr || ""),
+          cf: a.cf !== false
+        }));
+      Object.keys(localStorage).forEach(k => { if(k.startsWith(PFX)) localStorage.removeItem(k); });
+      saveAdded(added);
+      if(d.items && typeof d.items === "object"){
+        Object.entries(d.items).forEach(([id, o]) => {
+          if(typeof id !== "string" || !o || typeof o !== "object") return;
+          lsSet("go_"+id, o.go ? "1" : "");
+          lsSet("done_"+id, o.done ? "1" : "");
+          lsSet("day_"+id, DAYS.includes(o.day) ? o.day : "");
+          lsSet("price_"+id, cleanPrice(o.price));
+          lsSet("x_"+id, typeof o.x === "string" ? o.x : "");
+          lsSet("memo_"+id, typeof o.memo === "string" ? o.memo : "");
+        });
+      }
+      pendingDel = null;
+      msgEl.textContent = "バックアップを復元しました。";
+      renderAll();
+    }catch(err){
+      msgEl.textContent = "読み込みに失敗しました（JSON形式を確認してください）。";
+    }
+  };
+  try{ r.readAsText(f); }catch(err){ msgEl.textContent = "読み込みに失敗しました。"; }
+};
+
+// Reset inline confirmation
+document.getElementById("askResetBtn").onclick = () => document.getElementById("resetConfirmBox").classList.add("show");
+document.getElementById("cancelResetBtn").onclick = () => document.getElementById("resetConfirmBox").classList.remove("show");
+document.getElementById("doResetBtn").onclick = () => {
+  try{
+    Object.keys(localStorage).forEach(k => { if(k.startsWith(PFX)) localStorage.removeItem(k); });
+  }catch(e){}
+  pendingDel = null;
+  document.getElementById("resetConfirmBox").classList.remove("show");
+  document.getElementById("backupMsg").textContent = "すべてリセットしました。";
+  renderAll();
+};
+
+renderAll();
+
+</script>
+</body>
+</html>
