@@ -60,26 +60,48 @@ body {
   color: inherit;
   background: var(--card);
   border: 1px solid var(--line);
+  border-left: 4px solid var(--tc, var(--line));
   border-radius: 16px;
   padding: 16px;
   margin-bottom: 12px;
   box-shadow: var(--shadow);
   transition: transform 0.12s, border-color 0.12s;
 }
-.tool-card:hover { transform: translateY(-1px); border-color: var(--accent); }
+.tool-card:hover { transform: translateY(-1px); border-color: var(--tc, var(--accent)); }
+/* 各ツールのテーマ色（左ライン・ピル・メタ文字） */
+.tc-aikatsu  { --tc: #e6397e; --tc-soft: #ffe8f2; --tc-dark: #b81d5c; --tc-sub: #3b5bdb; }
+.tc-nikke    { --tc: #e03e2d; --tc-soft: #ffe8e5; --tc-dark: #b32416; --tc-sub: #334155; }
+.tc-mushoku  { --tc: #c86428; --tc-soft: #ffeedc; --tc-dark: #9c4314; --tc-sub: #3b6e52; }
+.tc-hololive { --tc: #0ea5e9; --tc-soft: #e0f2fe; --tc-dark: #0369a1; --tc-sub: #2563eb; }
+@media (prefers-color-scheme: dark) {
+  .tc-aikatsu  { --tc: #ff5c9d; --tc-soft: #3a192b; --tc-dark: #ff85b6; --tc-sub: #748ffc; }
+  .tc-nikke    { --tc: #ff5744; --tc-soft: #3a1a18; --tc-dark: #ff9d92; --tc-sub: #94a3b8; }
+  .tc-mushoku  { --tc: #f08c4b; --tc-soft: #3b2414; --tc-dark: #ffbb8a; --tc-sub: #8fc9a6; }
+  .tc-hololive { --tc: #38bdf8; --tc-soft: #102e4a; --tc-dark: #9ad9ff; --tc-sub: #93b4ff; }
+}
 .pill {
   display: inline-block;
   font-size: 11px;
   font-weight: 800;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--tc-soft, var(--accent-soft));
+  color: var(--tc-dark, var(--accent));
   padding: 2px 9px;
   border-radius: 999px;
   margin-bottom: 6px;
 }
+.tool-card h2::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--tc, var(--accent));
+  vertical-align: 1px;
+}
 .tool-card h2 { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
 .tool-card p { margin: 0; font-size: 13px; color: var(--muted); }
-.tool-meta { margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--sub); }
+.tool-meta { margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--tc-sub, var(--sub)); }
 .info-card {
   background: var(--card);
   border: 1px solid var(--line);
@@ -105,28 +127,28 @@ footer {
   </header>
 
   <div class="section-title">公開中のジャンル別ツール</div>
-  <a class="tool-card" href="./c109-aikatsu.html">
+  <a class="tool-card tc-aikatsu" href="./c109-aikatsu.html">
     <span class="pill">C109 1〜3日目対応 · 東1・東2ほか</span>
     <h2>★ アイカツ！巡回ツール</h2>
     <p>全146サークル（2日目140件＋1日目3件＋3日目3件）を収録。WebカタログのPRでアイカツ記載を確認したサークルだけを載せています（2日目のFC・VTuber枠も追加）。全日／1日目／2日目／3日目の日程切替、東1／東2スタート、行く予定・巡回済み・予算計算、ブロック配置マップ付き。</p>
     <div class="tool-meta">ツールを開く →</div>
   </a>
 
-  <a class="tool-card" href="./c109-nikke.html">
+  <a class="tool-card tc-nikke" href="./c109-nikke.html">
     <span class="pill">C109 1日目（12/29） · 東7・東2</span>
     <h2>🎯 NIKKE巡回ツール</h2>
     <p>全121サークル（1日目121件）を収録。東7を中心に東2も2件。全日／1日目／2日目／3日目の日程切替、東7／東2スタート、行く予定・巡回済み・予算計算、東7・東2のブロック配置マップ付き。</p>
     <div class="tool-meta">ツールを開く →</div>
   </a>
 
-  <a class="tool-card" href="./c109-mushoku.html">
+  <a class="tool-card tc-mushoku" href="./c109-mushoku.html">
     <span class="pill">C109 2日目・3日目対応 · 東3ほか</span>
     <h2>🪄 無職転生巡回ツール</h2>
     <p>全27サークル（2日目23件＋3日目4件）を収録。東3を中心に東1・東2・西1・東7。日程ごとの見出し、東3／西1スタート、行く予定・巡回済み・予算計算、各ホールのブロック配置マップ付き。</p>
     <div class="tool-meta">ツールを開く →</div>
   </a>
 
-  <a class="tool-card" href="./c109-hololive.html">
+  <a class="tool-card tc-hololive" href="./c109-hololive.html">
     <span class="pill">C109 2日目（12/30） · 西2・南1</span>
     <h2>💠 ホロライブ巡回ツール</h2>
     <p>全415サークル（2日目415件）を収録。西2を中心に南1も39件。全日／1日目／2日目／3日目の日程切替、西2／南1スタート、行く予定・巡回済み・予算計算、西2・南1のブロック配置マップ付き。</p>
