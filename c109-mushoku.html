@@ -237,6 +237,34 @@ header.hero .sub {
   background: var(--ink);
   color: var(--bg);
 }
+/* 日程ボタン：対応日（収録あり）＝テーマ色、非対応日（0件）＝淡色、選択中＝塗りつぶし。
+   2行（日名＋件数）にして、4つ並べても320px幅に収まるようにしています。 */
+.seg button.day-tab {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-width: 46px;
+  padding: 5px 7px;
+  line-height: 1.1;
+  color: var(--muted);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px transparent;
+}
+.seg button.day-tab .dt-l { font-size: 12px; font-weight: 700; letter-spacing: 0.01em; }
+.seg button.day-tab .dt-n {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.seg button.day-tab.has { background: var(--accent-soft); color: var(--day-has-ink, var(--accent-text)); box-shadow: inset 0 0 0 1px var(--accent); }
+.seg button.day-tab.no { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+.seg button.day-tab.no .dt-n { opacity: 1; }
+.seg button.day-tab.on { background: var(--ink); color: var(--bg); box-shadow: inset 0 0 0 1px var(--ink); }
+.seg button.day-tab.on .dt-l { font-weight: 800; }
+.seg button.day-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .chip {
   appearance: none;
   border: 1px solid var(--line);
@@ -1215,9 +1243,10 @@ function renderDayGroups(el, list, mode){
     if(arr.length){
       html += `<div class="circle-list">${arr.map(renderCircleCard).join("")}</div>`;
     } else {
+      const info = DAY_INFO[day] || { date: "", wd: "" };
       const msg = dayAll.length
         ? "条件に合うサークルがありません。絞り込み（日程・ジャンル・行く予定・検索など）を解除してみてください。"
-        : "この日程のサークルはまだ登録されていません。「➕ 追加・管理」から日程を選んで追加できます。";
+        : esc(day) + "（" + info.date + " " + info.wd + "）の収録サークルは0件です。この日はこのジャンルの出展がない日で、手動で追加したサークルがあるとここに表示されます。「➕ 追加・管理」から" + esc(day) + "に追加できます。";
       html += `<div class="card"><p class="note" style="margin:0">${msg}</p></div>`;
     }
     html += `</div>`;
@@ -1406,19 +1435,34 @@ function renderAll(){
   else if(ui.tab === "tools"){ renderAlts(); renderAddedList(); }
 }
 
-// 日程ボタン：登録がある日だけ出す（1日しかない作品では「全日」も省く）。
-// 追加フォームの日付select（1〜3日目）はそのまま残すので、後から別日を追加すればここに日が増える。
-function availableDays(){
-  const all = allCircles();
-  return DAYS.filter(d => all.some(c => dayOf(c) === d));
+// 日程ボタン：全作品で「全日／1日目／2日目／3日目」を常に並べる（各日の収録件数つき）。
+// 収録がある日（対応日）はテーマ色、0件の日（非対応日）は淡色にして、開いた瞬間に
+// 「このジャンルが何日目に出るのか」が分かるようにしています。
+// 手動でサークルを追加した日は、その場で対応日の色に変わります（追加フォームの日付selectは1〜3日目）。
+function dayCounts(){
+  const m = { "全日": 0, "1日目": 0, "2日目": 0, "3日目": 0 };
+  allCircles().forEach(c => {
+    const d = dayOf(c);
+    if(d === "全日") return;
+    m["全日"]++;
+    if(m[d] != null) m[d]++;
+  });
+  return m;
 }
 function renderDaySegs(){
-  const days = availableDays();
-  const showAll = days.length > 1;
-  if(ui.day !== "全日" && days.indexOf(ui.day) < 0) ui.day = showAll ? "全日" : (days[0] || "全日");
-  if(ui.day === "全日" && !showAll) ui.day = days[0] || "全日";
-  const html = (showAll ? '<button type="button" data-day="全日">全日</button>' : "") +
-    days.map(d => '<button type="button" data-day="' + esc(d) + '">' + esc(d) + '</button>').join("");
+  const counts = dayCounts();
+  const html = ["全日"].concat(DAYS).map(d => {
+    const n = counts[d] || 0;
+    const has = n > 0;
+    const info = DAY_INFO[d] || { date: "", wd: "" };
+    const label = d === "全日"
+      ? `全日（1〜3日目）収録 ${n.toLocaleString("ja-JP")}件`
+      : `${d}（${info.date} ${info.wd}）収録 ${n.toLocaleString("ja-JP")}件${has ? "" : "・出展なし"}`;
+    return '<button type="button" data-day="' + esc(d) + '" class="day-tab ' + (has ? "has" : "no") +
+      (ui.day === d ? " on" : "") + '" title="' + esc(label) + '" aria-label="' + esc(label) + '" aria-pressed="' +
+      (ui.day === d ? "true" : "false") + '"><span class="dt-l">' + esc(d) + '</span><span class="dt-n">' +
+      n.toLocaleString("ja-JP") + '</span></button>';
+  }).join("");
   ["daySeg", "daySegGo", "daySegMap"].forEach(id => {
     const el = document.getElementById(id);
     if(!el) return;
